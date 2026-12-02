@@ -2,6 +2,12 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## [0.2.0] - 2026-12-02
+
+### Adicionado
+- Página de vendas do app na rota `/site` (código em `src/app/site/`, assets em `public/site/`), vinda da branch
+  `site-amc` do repositório de design, com as páginas legais `/site/termos-de-uso` e `/site/politicas`.
+
 ## [0.1.0] - 2026-12-02
 
 ### Adicionado

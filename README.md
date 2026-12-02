@@ -105,6 +105,7 @@ src/
       forum/                    Fórum: feed, post, discussão, área, busca, mensagens, avisos, regras, salvos
       perfil/                   perfil, perfil de outra pessoa, configurações, sua lista
       atomos/                   vitrine dos átomos de UI por frente
+    site/                       página de vendas do app (/site): _ui/ (dobras, copy.ts, site.css), _legal/ (termos e políticas)
   components/
     casa/                       a casca (CascaApp), subnav, gaveta, ícone vivo, campo de resposta, paletas
     ui/                         componentes shadcn (button, dialog, sheet, popover…)
@@ -116,6 +117,7 @@ public/
   casa/ charlie/ forum/         capas, prévias, ilustrações, GIFs e áudios de exemplo
   id/                           marcas finais (abertura/, medalhao/, marcas/) e avatares
   fontes/                       Sentient e Instrument Sans
+  site/                         assets da página de vendas: telas/, marca/, direcao/, depoimentos/, fotos/
 design-system/                  tokens.css, tokens.json, página navegável (index.html)
 docs/                           MOBILE.md, DESIGN-SYSTEM.md, BACKLOG.md, mobile/ (auditoria e performance)
 tests/responsividade.spec.ts    rotas críticas em 9 larguras
@@ -158,6 +160,8 @@ rotas que o backend vai servir (o comentário de `_player/controle.ts` cita o `P
 | `/proposta/perfil`, `/perfil/[arroba]` | perfil (sempre escuro) e perfil de outra pessoa |
 | `/proposta/perfil/configuracoes`, `/sua-lista` | configurações da conta e lista |
 | `/proposta/atomos/[frente]` | vitrine dos átomos de UI |
+| `/site` | **página de vendas do app** (o site do appaminhacasa refeito sobre a direção; no ar em https://site-amc.app-aminha-casa.pages.dev/site). Código em [`src/app/site/`](src/app/site/); `?apresentacao=1` rola sozinha (modo vitrine) |
+| `/site/termos-de-uso`, `/site/politicas` | páginas legais da página de vendas (texto literal do site atual) |
 
 ## Design System
 

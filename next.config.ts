@@ -9,7 +9,7 @@ const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: false,
   images: { unoptimized: true },
-  /* Sem o selo "N" do modo dev (Jéssica, §J54): no celular ele cobria o "+" da barra de baixo. Só afeta o dev. */
+  /* Sem o selo "N" do modo dev (§J54): no celular ele cobria o "+" da barra de baixo. Só afeta o dev. */
   devIndicators: false,
 };
 
