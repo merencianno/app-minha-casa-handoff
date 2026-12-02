@@ -1,0 +1,168 @@
+/* Explorar, "cursos em cima e o feed" (Figma, §J81 a §J83; imagem-conceito v2 aprovada, com duas correções: capas
+   em 16:9 exato e o título pequeno). Só o que os utilitários não dizem bem: a tipografia do Início (Sentient), o vidro
+   fosco dos cursos, a gosma dos seletores, o menu sólido e o ajuste das thumbs do feed. Sem roxo.
+   Vidro com backdrop-filter: nada aqui anima `filter` num ancestral (a gota usa fill "backwards") e nenhum ancestral
+   leva mix-blend-mode, que desligaria o desfoque.
+   Junção na dev (§136): sem dourado. O seletor ativo, o foco, a busca e os ícones dos seletores em tons neutros; a barra
+   de progresso das thumbs no roxo da casa. O painel do curso por dentro (§131) e os Salvos (§132) no fim. */
+
+/* a serifa do Início: os títulos desta página são os mesmos das fileiras da home */
+.feed { --display: "Sentient", Georgia, serif; --item-tinta: rgb(255 255 255 / 0.12); }
+
+.feed-foco:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ---------- Título ---------- */
+.feed-titulo { font-family: var(--display); font-size: 24px; line-height: 1.15; font-weight: 400; letter-spacing: -0.015em; }
+.feed-titulo em { font-style: italic; }
+@media (min-width: 64rem) { .feed-titulo { font-size: 28px; } }
+
+/* ---------- Cursos ---------- */
+.feed { --w-curso: 82vw; }
+@media (min-width: 40rem) { .feed { --w-curso: clamp(300px, 52vw, 600px); } }
+@media (min-width: 64rem) { .feed { --w-curso: clamp(300px, 40vw, 600px); } }
+.feed-fileira { scrollbar-width: none; }
+.feed-fileira::-webkit-scrollbar { display: none; }
+
+.feed-curso { border-radius: 14px; background: #16130f; }
+.feed-curso-img { transform: scale(1.001); transition: transform 900ms var(--ease-out); }
+.feed-curso:hover .feed-curso-img, .feed-curso:focus-visible .feed-curso-img { transform: scale(1.03); }
+/* a faixa de vidro: escura e fosca, com o realce fino no alto; os cantos de baixo são os do cartão (overflow) */
+.feed-curso-vidro {
+  background: rgb(10 10 14 / 0.45);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.12);
+  transition: background-color 500ms var(--ease-out);
+}
+.feed-curso:hover .feed-curso-vidro, .feed-curso:focus-visible .feed-curso-vidro { background: rgb(28 26 30 / 0.38); }
+.feed-curso-nome { font-family: var(--display); font-weight: 400; letter-spacing: -0.015em; text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+@media (prefers-reduced-transparency: reduce) {
+  .feed-curso-vidro { background: rgb(14 13 16 / 0.86); backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) { .feed-curso-img { transition: none; } }
+
+/* ---------- Busca ---------- */
+.feed-busca { background: var(--card); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07); transition: box-shadow 200ms var(--ease-out); }
+.feed-busca:hover { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); }
+.feed-busca:focus-within { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.28); }
+
+/* ---------- A gosma dos seletores (TogglesVidro) ---------- */
+.tv {
+  gap: 14px;
+  --tv-tinta: rgb(255 255 255 / 0.07);
+  --tv-filtro: blur(12px) saturate(160%) brightness(0.88);
+  --tv-fio-alto: rgb(255 255 255 / 0.16);
+  --tv-hover: rgb(255 255 255 / 0.07);
+}
+.tv-vidro { background: var(--tv-tinta); -webkit-backdrop-filter: var(--tv-filtro); backdrop-filter: var(--tv-filtro); }
+.tv-fio-alto { stop-color: var(--tv-fio-alto); }
+.tv-fio-meio { stop-color: rgb(255 255 255 / 0); }
+/* antes da medida (o primeiro quadro), cada cápsula com o próprio vidro, para nunca aparecer nua */
+.tv:not([data-medido]) > [data-segmento] { background: var(--tv-tinta); -webkit-backdrop-filter: var(--tv-filtro); backdrop-filter: var(--tv-filtro); }
+.tv-seg { height: 44px; padding: 3px; border-radius: 9999px; }
+.tv-botao {
+  height: 38px;
+  border-radius: 9999px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+  transition: background-color 220ms var(--ease-out);
+}
+.tv-botao:hover, .tv-botao[aria-expanded="true"] { background-color: var(--tv-hover); }
+/* com filtro: o dourado sutil do item atual do menu do topo, sem borda */
+.tv-seg[data-ativo] .tv-botao { background-color: var(--item-tinta); font-weight: 600; }
+.tv-seg[data-ativo] .tv-botao:hover { background-color: rgb(255 255 255 / 0.18); }
+.tv-icone { color: rgb(255 255 255 / 0.78); }
+.tv-rolo { scrollbar-width: none; }
+.tv-rolo::-webkit-scrollbar { display: none; }
+@media (prefers-reduced-transparency: reduce) {
+  .tv-vidro, .tv:not([data-medido]) > [data-segmento] { background: var(--card); backdrop-filter: none; }
+}
+
+/* ---------- O menu de cada seletor: sólido e escuro, na gota da casa ---------- */
+.feed-menu {
+  background: #1c1a1d;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 18px 48px -16px rgb(0 0 0 / 0.75), 0 4px 14px -6px rgb(0 0 0 / 0.5);
+}
+.feed-menu .gota-item:nth-child(3) { animation-delay: 240ms; }
+.feed-menu .gota-item:nth-child(4) { animation-delay: 270ms; }
+.feed-menu .gota-item:nth-child(5) { animation-delay: 300ms; }
+.feed-menu .gota-item:nth-child(6) { animation-delay: 330ms; }
+.feed-opcao { transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out); }
+.feed-opcao:hover, .feed-opcao:focus-visible { background: rgb(255 255 255 / 0.07); outline: none; }
+.feed-opcao[aria-checked="true"] { background: rgb(240 236 230 / 0.94); color: #1b1a18; font-weight: 600; }
+.feed-opcao[aria-checked="true"] .feed-opcao-n { color: rgb(27 26 24 / 0.6); }
+
+/* ---------- O feed ---------- */
+/* as thumbs da casa (Thumb.tsx), aqui com raio 10 e sem anel; a barra de progresso no roxo (§136).
+   A tipografia dos cards pela escala do shadcn (§150), igual em todos: título text-sm (14/20) font-medium em até duas
+   linhas; subtítulo text-xs (12/16) muted numa linha; a duração no selo da capa, mesmo tamanho, peso e canto em todos.
+   O subtítulo vem logo embaixo do título (sem buraco quando o título tem uma linha só). */
+.feed-grade .group\/thumb > span:first-child { border-radius: 10px; box-shadow: none !important; }
+.feed-grade .group\/thumb:hover > span:first-child { box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.7) !important; }
+.feed-grade .group\/thumb > span:last-child { gap: 2px; padding-right: 8px; }
+.feed-grade .group\/thumb .t-card {
+  font-size: 0.875rem; line-height: 1.25rem; font-weight: 500; letter-spacing: -0.006em;
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
+  text-wrap: pretty;
+}
+.feed-grade .group\/thumb .t-legenda {
+  font-size: 0.75rem; line-height: 1rem; color: var(--muted-foreground);
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+}
+/* o selo da duração: o mesmo em todos os cards, inclusive nas capas recortadas de print (que antes ganhavam um maior) */
+.feed-grade .group\/thumb > span:first-child > .num {
+  right: 6px; bottom: 6px; height: 20px; padding: 0 6px; border-radius: 6px;
+  font-size: 0.75rem; line-height: 1; font-weight: 500; letter-spacing: 0.01em;
+  background: rgb(0 0 0 / 0.78);
+}
+
+.feed-esqueleto {
+  border-radius: 10px;
+  background: linear-gradient(100deg, rgb(255 255 255 / 0.035) 30%, rgb(255 255 255 / 0.08) 50%, rgb(255 255 255 / 0.035) 70%) 0 0 / 300% 100%;
+  animation: feed-brilho 1.3s linear infinite;
+}
+@keyframes feed-brilho { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+/* trocar o filtro ou a ordem: um fade rápido (só opacidade; nada de filter) */
+.feed-troca { animation: feed-troca 150ms var(--ease-out) backwards; }
+@keyframes feed-troca { from { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) { .feed-esqueleto, .feed-troca { animation: none; } }
+:root[data-movimento="reduzido"] :is(.feed-esqueleto, .feed-troca, .feed-curso-img) { animation: none; transition: none; }
+
+/* ---------- Junção na dev (§136): o painel do curso por dentro (§131) ----------
+   A capa de um curso abre, logo abaixo da fileira, o mesmo painel da estante (Gaveta, v2/Estante.tsx). Aqui ele ocupa a
+   largura toda e sem a faixa do indicador (a fileira rola de lado, a coluna não diz nada). */
+.feed-painel .est-faixa { display: none; }
+.feed-painel .est-gaveta { margin-top: 0; }
+.feed-curso[data-aberto] { box-shadow: 0 0 0 2px var(--primary); }
+
+/* ---------- O feed por coleção (§148, §150) ----------
+   O título da coleção na serifa dos títulos da página (t-subtitulo: 17 px no celular, 18 a partir de 64rem, 600), como
+   "Cursos" e as fileiras do Início: um degrau acima do título das aulas (14 px, sans). A contagem miúda logo depois do
+   nome (text-xs muted, sans); o "Ver mais" à direita, na mesma linha. 12 px entre o título e os cards (16 no desktop). */
+.fc-cab { padding-bottom: 12px; }
+@media (min-width: 64rem) { .fc-cab { padding-bottom: 16px; } }
+.fc-titulo { text-wrap: balance; }
+.fc-contagem {
+  margin-left: 8px; white-space: nowrap;
+  font-family: var(--font-sans, inherit); font-size: 0.75rem; line-height: 1rem; font-weight: 400; letter-spacing: 0;
+  color: var(--muted-foreground);
+}
+.fc-ver { font-family: var(--font-sans, inherit); }
+/* na linha das coleções de uma aula, o título no pé da sua célula, colado à capa como nas outras coleções */
+.feed-grade > .fc-avulsa > .fc-cab { align-self: end; }
+.fc-stories .sq-sec-h { display: none; }
+.fc-stories .sq-grade { padding-top: 0; }
+/* no celular e no tablet, as bolinhas numa fileira que rola de lado, como os stories (29 em 8 linhas seria um muro) */
+@media (max-width: 63.99rem) {
+  .fc-stories .sq-grade[data-modo="gaveta"] {
+    grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 4.75rem; overflow-x: auto; scrollbar-width: none;
+    margin-inline: calc(var(--gutter, 20px) * -1); padding-inline: var(--gutter, 20px); scroll-padding-inline: var(--gutter, 20px);
+    scroll-snap-type: x proximity;
+  }
+  .fc-stories .sq-grade[data-modo="gaveta"]::-webkit-scrollbar { display: none; }
+  .fc-stories .sq-grade[data-modo="gaveta"] > li { scroll-snap-align: start; }
+}

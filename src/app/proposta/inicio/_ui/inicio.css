@@ -1,0 +1,338 @@
+/* Início (T-011): só o que o ui-casa não tem. Troca de categoria = crossfade do destaque + cascata. */
+
+.ini-camada { position: absolute; inset: 0; animation: ini-entra-camada 900ms var(--ease-out) both; }
+.ini-camada[data-saindo] { animation: ini-sai-camada 700ms var(--ease-in) both; pointer-events: none; }
+.ini-camada > :is(img, video) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 45% 30%; }
+@media (min-width: 64rem) { .ini-camada > :is(img, video) { object-position: center 30%; } }
+.ini-camada > img { animation: ini-ken-burns 32s linear both; }
+
+/* Véus do destaque (T-024, pedido 63): quase-preto neutro (--noite-funda), rampas com vários degraus para não
+   marcar faixa. O pé escurece ao longo da metade de baixo e a máscara entrega ao fundo da página nos últimos 40%. */
+.ini-mascara-pe {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 60%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.72) 76%, rgb(0 0 0 / 0.48) 84%, rgb(0 0 0 / 0.24) 91%, rgb(0 0 0 / 0.08) 96%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 60%, rgb(0 0 0 / 0.9) 68%, rgb(0 0 0 / 0.72) 76%, rgb(0 0 0 / 0.48) 84%, rgb(0 0 0 / 0.24) 91%, rgb(0 0 0 / 0.08) 96%, transparent 100%);
+}
+.vt .ini-mascara-pe { inset: 0; overflow: hidden;
+  /* §331: o vídeo segue até o pé da tela, atrás do "Continue assistindo", e só some nos últimos 10% */
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgb(0 0 0 / 0.55) 92%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 82%, rgb(0 0 0 / 0.55) 92%, transparent 100%); }
+/* §331: a cor da plataforma sobe por cima do vídeo conforme a rolagem (--rolar, Vitrine.tsx) */
+.vt::after { content: ""; position: absolute; inset: 0; z-index: -5; pointer-events: none; background: var(--background); opacity: var(--rolar, 0); }
+.vt .ini-veu-lado { background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.78) 0%, rgb(var(--noite-funda) / 0.38) 29%, transparent 58%, rgb(var(--noite-funda) / 0.3) 100%); }
+#fila-essenciais { position: relative; isolation: isolate; }
+#fila-essenciais::before { content: ""; position: absolute; z-index: -1; pointer-events: none; width: min(48vw, 540px); height: 120px; left: 12%; bottom: -16px; background: radial-gradient(ellipse, rgb(104 63 204 / 0.14), transparent 70%); filter: blur(22px); }
+.ini-veu-topo { background: linear-gradient(to bottom, rgb(var(--noite-funda) / 0.78), rgb(var(--noite-funda) / 0.32) 50%, transparent); }
+.ini-veu-lado { background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.8) 0%, rgb(var(--noite-funda) / 0.5) 34%, transparent 64%); }
+.ini-veu-pe {
+  background: linear-gradient(to top, rgb(var(--noite-funda) / 0.96) 0%, rgb(var(--noite-funda) / 0.86) 12%, rgb(var(--noite-funda) / 0.68) 24%,
+    rgb(var(--noite-funda) / 0.46) 36%, rgb(var(--noite-funda) / 0.26) 48%, rgb(var(--noite-funda) / 0.11) 60%, rgb(var(--noite-funda) / 0.03) 70%, transparent 80%);
+}
+@media (max-width: 63.99rem) {
+  .ini-veu-lado { background: linear-gradient(0deg, rgb(var(--noite-funda) / 0.88) 0%, rgb(var(--noite-funda) / 0.55) 42%, transparent 72%); }
+}
+
+/* Variante "episódios" do destaque (ref 04): mídia desfocada em tela cheia, véu geral mais forte à esquerda. */
+.ini-desfoque > :is(img, video) { filter: blur(28px) saturate(1.1); transform: scale(1.12); animation: none; }
+.ini-veu-geral { background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.74) 0%, rgb(var(--noite-funda) / 0.52) 45%, rgb(var(--noite-funda) / 0.36) 100%); }
+
+/* O texto do destaque troca com a categoria: sobe 8 px em fade, um elemento por vez. */
+.ini-texto > * { animation: ini-sobe var(--dur-entrada) var(--ease-out) both; }
+.ini-texto > :nth-child(2) { animation-delay: 60ms; }
+.ini-texto > :nth-child(3) { animation-delay: 120ms; }
+.ini-texto > :nth-child(4) { animation-delay: 180ms; }
+
+/* Título do destaque: o único grito da tela. Branco (T-024, pedido 63): o ouro fica nas artes das thumbs. */
+.ini-hero-titulo {
+  font-family: var(--display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 50;
+  font-weight: 500;
+  font-size: clamp(2.125rem, min(4.2vw, 7.2svh), 4rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Ponto de live (T-024, pedido 63): vermelho, com um anel que pulsa devagar; parado com movimento reduzido. */
+.ini-live { position: relative; display: inline-block; flex-shrink: 0; width: 8px; height: 8px; border-radius: 999px; background: var(--ao-vivo); box-shadow: 0 0 8px rgb(var(--ao-vivo-rgb) / 0.7); }
+.ini-live::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ao-vivo);
+  animation: ini-live-pulso 1.8s var(--ease-out) infinite;
+}
+@keyframes ini-live-pulso { 0% { transform: scale(1); opacity: 0.7; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ini-live::after { animation: none; opacity: 0; } }
+.ini-live-parado::after { animation: none; opacity: 0; } /* agendada: o ponto não pulsa */
+
+/* Botões redondos sobre o vídeo (som, pausa, favoritar): branco translúcido com anel, não é vidro de navegação. */
+.ini-redondo {
+  display: grid; place-items: center; border-radius: 999px; color: #fff;
+  background: rgb(255 255 255 / 0.1);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35);
+  transition: background-color var(--dur-rapida) var(--ease-out), transform var(--dur-base) var(--ease-mola);
+}
+.ini-redondo:hover { background: rgb(255 255 255 / 0.18); }
+.ini-redondo:active { transform: scale(0.94); }
+.ini-redondo:focus-visible { outline: 2px solid #fff !important; outline-offset: 2px; }
+
+/* Avaliação: cinco rostos. */
+.ini-rosto { transition: transform var(--dur-base) var(--ease-mola), background-color var(--dur-rapida) var(--ease-out), box-shadow var(--dur-rapida); }
+.ini-rosto:hover { transform: translateY(-2px) scale(1.06); }
+.ini-rosto[aria-checked="true"] { transform: scale(1.1); }
+
+@keyframes ini-entra-camada { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ini-sai-camada { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ini-sobe { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes ini-ken-burns { from { transform: scale(1); } to { transform: scale(1.09); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ini-camada > img { animation: none; }
+}
+
+/* ── Junção na dev (§136): sem dourado ─────────────────────────────────────────────────────────────────────────────
+   O Início do Figma (§J68) veio com realces em champanhe (#f3d7a6) e o card do app num degradê quente. Na dev não há
+   dourado (pedidos 116, 128 e 136): os realces passam a um branco frio com um fio de lilás, num token só (--ini-realce;
+   trocar aqui troca a tela), o anel das Sequências é o roxo das nossas bolinhas (§129) e o card do app fica na noite
+   roxa da casa. A logo da casa no card é a nossa (arco-branco.webp), no ouro da marca (§80). */
+.ui-casa { --ini-realce: 232 228 246; }
+
+/* ── Vitrine da hero (Figma, §J68 itens 8 e 14) ──────────────────────────────────────────────────────────────────
+   As capas dos slides empilhadas, uma acesa por vez (crossfade lento). A arte da capa traz o título desenhado à
+   esquerda: ela entra recortada à direita e some no escuro antes do texto, para não brigar com o título da hero.
+   O quadro e a prévia ocupam a tela toda. */
+.vt-camada { position: absolute; inset: 0; opacity: 0; transition: opacity 1100ms var(--ease-out); }
+.vt-camada[data-ativa] { opacity: 1; }
+.vt-cheia { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--foco, 45%) 30%; }
+@media (min-width: 64rem) { .vt-cheia { object-position: center 30%; } }
+.vt-arte {
+  position: absolute; top: 0; right: 0; height: 72%; width: auto; max-width: none; aspect-ratio: 16 / 9; transform-origin: right center;
+  -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--corte, 0.5) * 100%), #000 calc(var(--corte, 0.5) * 100% + 14%)), linear-gradient(to bottom, #000 55%, transparent 98%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(90deg, transparent calc(var(--corte, 0.5) * 100%), #000 calc(var(--corte, 0.5) * 100% + 14%)), linear-gradient(to bottom, #000 55%, transparent 98%);
+  mask-composite: intersect;
+}
+/* §346 (T-040): no celular e no tablet em pé, a arte ocupa a largura toda e se enquadra no assunto (--foco-arte, por
+   destaque), sem o corte lateral do computador; só o pé some no escuro. */
+@media (max-width: 63.99rem) {
+  .vt-arte {
+    left: 0; width: 100%; height: 74%; aspect-ratio: auto; object-fit: cover; object-position: var(--foco-arte, 50%) 30%; transform-origin: center 40%;
+    -webkit-mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+    mask-image: linear-gradient(to bottom, #000 58%, transparent 98%);
+  }
+}
+@media (min-width: 64rem) {
+  .vt-arte {
+    height: 100%;
+    -webkit-mask-image: linear-gradient(90deg, transparent calc(var(--corte, 0.5) * 100%), rgb(0 0 0 / 0.55) calc(var(--corte, 0.5) * 100% + 6%), #000 calc(var(--corte, 0.5) * 100% + 15%));
+    mask-image: linear-gradient(90deg, transparent calc(var(--corte, 0.5) * 100%), rgb(0 0 0 / 0.55) calc(var(--corte, 0.5) * 100% + 6%), #000 calc(var(--corte, 0.5) * 100% + 15%));
+  }
+}
+.vt-camada[data-ativa] .vt-arte { animation: vt-deriva 16s linear both; }
+.vt[data-pausado] .vt-arte { animation-play-state: paused; }
+.vt-video { opacity: 0; transition: opacity 900ms var(--ease-out); }
+.vt-video[data-visivel] { opacity: 1; }
+@keyframes vt-deriva { from { transform: scale(1); } to { transform: scale(1.045); } }
+
+/* À direita, um véu leve só quando há professores (legibilidade dos nomes sobre o vídeo). */
+.vt-veu-dir { opacity: 0; transition: opacity 600ms var(--ease-out); background: linear-gradient(270deg, rgb(var(--noite-funda) / 0.62) 0%, rgb(var(--noite-funda) / 0.3) 18%, transparent 36%); }
+.vt-veu-dir[data-on] { opacity: 1; }
+@media (max-width: 63.99rem) { .vt-veu-dir { display: none; } }
+.vt-professores > li { opacity: 0; transform: translateX(10px); transition: opacity 700ms var(--ease-out), transform 700ms var(--ease-out); }
+.vt-professores > li:nth-child(2) { transition-delay: 90ms; }
+.vt-professores[data-aceso] > li { opacity: 1; transform: none; }
+
+/* Sobretítulo: o quadro e o número (ou a categoria e o tipo), pequeno, em versalete espaçado dourado. */
+.vt-sobre {
+  display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.6em; row-gap: 6px;
+  font-size: 12px; line-height: 1; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase;
+  color: rgb(var(--ini-realce) / 0.88); text-shadow: 0 1px 10px rgb(0 0 0 / 0.55);
+}
+.vt-sobre-ponto { color: rgb(var(--ini-realce) / 0.5); letter-spacing: 0; }
+.vt-novo {
+  display: inline-flex; align-items: center; height: 20px; padding: 0 7px 0 8px; margin-right: 0.35em; border-radius: 4px;
+  background: rgb(var(--ini-realce)); color: #1f1828; font-size: 10.5px; letter-spacing: 0.14em; text-shadow: none;
+}
+
+/* O título do conteúdo: o grito da tela, na serifa da casa. */
+.vt-titulo {
+  font-family: var(--display);
+  font-optical-sizing: auto;
+  font-variation-settings: "SOFT" 50;
+  font-weight: 500;
+  font-size: clamp(2.25rem, min(5vw, 8svh), 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 2px 24px rgb(0 0 0 / 0.35);
+}
+
+/* Transmissão: o ponto vermelho (pulsa só ao vivo) e o estado em versalete. */
+.vt-transmissao { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
+
+/* Controles: só o ícone, fino, com uma sombra leve para ler sobre qualquer quadro. Sem círculo, sem vidro. */
+.vt-botao {
+  position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
+  color: rgb(255 255 255 / 0.72); filter: drop-shadow(0 1px 6px rgb(0 0 0 / 0.55));
+  transition: color var(--dur-rapida) var(--ease-out), transform var(--dur-base) var(--ease-mola);
+}
+.vt-botao:hover { color: #fff; }
+.vt-botao:active { transform: scale(0.92); }
+.vt-botao:focus-visible { outline: 1.5px solid rgb(255 255 255 / 0.8); outline-offset: -2px; }
+.vt-traco { position: relative; display: grid; place-items: center; width: 44px; height: 44px; }
+.vt-traco > span {
+  position: relative; display: block; width: 14px; height: 2px; border-radius: 2px; overflow: hidden;
+  background: rgb(255 255 255 / 0.32); box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
+  transition: width 500ms var(--ease-out), background-color var(--dur-rapida) var(--ease-out);
+}
+.vt-traco:hover > span { background: rgb(255 255 255 / 0.6); }
+.vt-traco[aria-current] > span { width: 32px; background: rgb(255 255 255 / 0.28); }
+.vt-traco[aria-current] > span::after {
+  content: ""; position: absolute; inset: 0; background: #fff; border-radius: inherit;
+  transform-origin: left; transform: scaleX(var(--p, 0));
+}
+.vt-traco:focus-visible { outline: 1.5px solid rgb(255 255 255 / 0.8); outline-offset: 2px; border-radius: 4px; }
+@media (max-width: 39.99rem) {
+  .vt-controles { flex-direction: column; align-items: stretch; gap: 4px; }
+  .vt-controles > div:last-child { justify-content: center; }
+  .vt-controles > div:last-child > div { gap: 0; padding-inline: 0; }
+}
+
+/* Ordem das páginas de categoria: o ícone e a ordem da vez, sem fundo; o menu na noite da casa. */
+.vt-ordem[data-state="open"] .vt-ordem-seta { transform: rotate(180deg); }
+.vt-ordem-seta { transition: transform var(--dur-base) var(--ease-out); }
+.vt-menu {
+  background: #1d1a17; color: #f0ece6; border-radius: 14px; padding: 6px;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08), 0 18px 40px -16px rgb(0 0 0 / 0.7);
+  --tw-ring-color: transparent;
+}
+.vt-menu-item { height: 36px; padding-left: 10px; font-size: 14px; border-radius: 9px; color: rgb(240 236 230 / 0.82); }
+.vt-menu-item:focus, .vt-menu-item[data-highlighted] { background: rgb(255 255 255 / 0.07); color: #fff; }
+.vt-menu-item[data-state="checked"] { color: rgb(var(--ini-realce)); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .vt-camada, .vt-video, .vt-traco > span, .vt-professores > li { transition: none; }
+  .vt-camada[data-ativa] .vt-arte { animation: none; }
+}
+
+/* ── Fileiras da home (Figma, §J68 lote 3) ───────────────────────────────────────────────────────────────────────
+   Hover das capas (item 15): a capa parada; no hover, a prévia em loop (quando há) ou um leve zoom, com o degradê
+   escuro da esquerda e o título em texto à esquerda, na serifa da casa, como na hero. */
+.th-capa { transition: transform 900ms var(--ease-out); }
+.group\/thumb:hover .th-com-veu .th-capa, .group\/thumb:focus-visible .th-com-veu .th-capa { transform: scale(1.045); }
+.th-veu {
+  position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; opacity: 0;
+  /* forte até o meio: a arte traz o título desenhado à esquerda, e ele some sob o texto */
+  background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.94) 0%, rgb(var(--noite-funda) / 0.86) 26%, rgb(var(--noite-funda) / 0.62) 44%,
+    rgb(var(--noite-funda) / 0.3) 60%, rgb(var(--noite-funda) / 0.08) 76%, transparent 88%);
+  transition: opacity 380ms var(--ease-out);
+}
+.group\/thumb:hover .th-veu, .group\/thumb:focus-visible .th-veu { opacity: 1; }
+/* sem prévia, quem fica é a própria arte, que traz o título desenhado até perto do meio: o degradê cobre até ali */
+.th-veu[data-forte] {
+  background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.97) 0%, rgb(var(--noite-funda) / 0.96) 52%, rgb(var(--noite-funda) / 0.7) 68%,
+    rgb(var(--noite-funda) / 0.3) 82%, rgb(var(--noite-funda) / 0.08) 93%, transparent 100%);
+}
+.th-veu-texto {
+  display: flex; flex-direction: column; gap: 6px; max-width: 58%; padding-left: 14px;
+  transform: translateX(-6px); transition: transform 520ms var(--ease-out);
+}
+.group\/thumb:hover .th-veu-texto, .group\/thumb:focus-visible .th-veu-texto { transform: none; }
+.th-veu-sobre { font-size: 9.5px; line-height: 1; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: rgb(var(--ini-realce) / 0.9); }
+.th-veu-titulo {
+  font-family: var(--display); font-optical-sizing: auto; font-variation-settings: "SOFT" 50; font-weight: 500;
+  font-size: 19px; line-height: 1.08; letter-spacing: -0.015em; color: #fff; text-wrap: balance;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+@media (prefers-reduced-motion: reduce) {
+  .th-capa, .th-veu-texto { transition: none; }
+  .group\/thumb:hover .th-com-veu .th-capa { transform: none; }
+}
+
+/* Sequências Proibidas (item 12): em pé, o fundo é a capa congelada, ampliada, desfocada e apagada; no centro, a
+   bolinha de story com a capa nítida dentro e o anel roxo (cheio se não vista; apagado se vista); embaixo, o título. */
+.sq { position: relative; display: block; aspect-ratio: 9 / 16; overflow: hidden; border-radius: 14px; background: #0c0b0a; isolation: isolate; outline: none; }
+.sq-fundo { position: absolute; inset: -12%; width: 124%; height: 124%; max-width: none; object-fit: cover; filter: blur(22px) saturate(1.15) brightness(0.8); transform: scale(1.1); transition: filter 700ms var(--ease-out), transform 900ms var(--ease-out); }
+.sq-veu {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(120% 70% at 50% 42%, transparent 0%, rgb(var(--noite-funda) / 0.35) 60%, rgb(var(--noite-funda) / 0.7) 100%),
+    linear-gradient(to bottom, rgb(var(--noite-funda) / 0.35) 0%, rgb(var(--noite-funda) / 0.15) 30%, rgb(var(--noite-funda) / 0.55) 68%, rgb(var(--noite-funda) / 0.92) 100%);
+}
+.sq-miolo { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 0 12px; text-align: center; }
+.sq-bola { position: relative; display: grid; place-items: center; width: 74%; max-width: 104px; aspect-ratio: 1; border-radius: 999px; padding: 2.5px;
+  background: linear-gradient(45deg, #f1d27a 0%, var(--amarelo, #d4a514) 22%, #c76fc9 58%, var(--primary) 82%, #4b2fa8 100%); /* roxo e dourado, como o anel do Instagram (pedido 141) */
+  box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.7), 0 0 22px -6px rgb(var(--ini-realce) / 0.35);
+  transition: transform 500ms var(--ease-mola, var(--ease-out)), box-shadow 500ms var(--ease-out);
+}
+.sq-bola > span { display: block; width: 100%; height: 100%; border-radius: inherit; padding: 3px; background: #0c0b0a; }
+.sq-bola > span { overflow: hidden; }
+/* a arte traz o título desenhado à esquerda: a bolinha mostra o lado direito (a cena), um pouco ampliado */
+.sq-bola img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: 100% 45%; transform: scale(1.18); transform-origin: 85% 45%; }
+.sq[data-vista] .sq-bola { background: rgb(255 255 255 / 0.26); box-shadow: 0 10px 30px -10px rgb(0 0 0 / 0.7); }
+.sq[data-vista] .sq-bola img { filter: saturate(0.7) brightness(0.85); }
+.sq-titulo {
+  font-family: var(--display); font-optical-sizing: auto; font-variation-settings: "SOFT" 50; font-weight: 500;
+  font-size: 15px; line-height: 1.15; letter-spacing: -0.01em; color: #fff; text-wrap: balance; text-shadow: 0 1px 12px rgb(0 0 0 / 0.6);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sq-num { display: block; margin-bottom: 5px; font-size: 10px; line-height: 1; font-weight: 600; letter-spacing: 0.2em; color: rgb(var(--ini-realce) / 0.85); font-family: var(--font-ui, inherit); }
+.sq[data-vista] .sq-num { color: rgb(255 255 255 / 0.5); }
+.sq:hover .sq-fundo, .sq:focus-visible .sq-fundo { filter: blur(14px) saturate(1.2) brightness(0.9); transform: scale(1.04); }
+.sq:hover .sq-bola, .sq:focus-visible .sq-bola { transform: scale(1.06); box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.75), 0 0 30px -4px rgb(var(--ini-realce) / 0.5); }
+.sq:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .sq-fundo, .sq-bola { transition: none; }
+  .sq:hover .sq-fundo, .sq:hover .sq-bola { transform: none; }
+}
+
+/* Linha dupla (item 13): o card das próximas. */
+.ag { position: relative; overflow: hidden; border-radius: var(--r-painel-lg, 20px); background: rgb(255 255 255 / 0.035); }
+.ag-destaque { position: relative; overflow: hidden; isolation: isolate; }
+/* um quadro do Pensando Alto (sem texto na arte) só à direita, apagando em direção ao título */
+.ag-destaque > img { position: absolute; top: 0; right: 0; z-index: -2; width: 70%; height: 100%; object-fit: cover; object-position: 60% 30%; opacity: 0.7;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.5) 40%, #000 75%); mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.5) 40%, #000 75%); }
+.ag-destaque::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(90deg, rgb(var(--noite-funda) / 0.95) 0%, rgb(var(--noite-funda) / 0.8) 45%, rgb(var(--noite-funda) / 0.35) 100%),
+    linear-gradient(to top, rgb(var(--noite-funda) / 0.6), transparent 60%);
+}
+.ag-data { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 52px; flex-shrink: 0; line-height: 1; }
+.ag-data b { font-family: var(--display); font-optical-sizing: auto; font-weight: 500; font-size: 26px; letter-spacing: -0.02em; color: #fff; }
+.ag-data small { margin-top: 5px; font-size: 10px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: rgb(255 255 255 / 0.5); }
+.ag-sino[aria-pressed="true"] { color: rgb(var(--ini-realce)); }
+
+/* O card final do app (item 16): degradê escuro quente, um brilho dourado à esquerda, grão sutil e a borda de luz
+   só no alto. A assinatura "Sua / Casa" empilhada ao lado do ícone. */
+/* Card do app: copiado exatamente da branch do Figma (pedido 149): champanhe, o ícone dela, a assinatura "Sua / Casa". */
+.app-card {
+  position: relative; overflow: hidden; isolation: isolate; border-radius: 28px;
+  background:
+    radial-gradient(60% 120% at 8% 30%, rgb(243 215 166 / 0.2) 0%, rgb(243 215 166 / 0.06) 40%, transparent 70%),
+    radial-gradient(50% 90% at 100% 100%, rgb(184 120 64 / 0.16) 0%, transparent 70%),
+    linear-gradient(135deg, #241b13 0%, #17120d 45%, #0e0b09 100%);
+  box-shadow: inset 0 1px 0 rgb(255 241 220 / 0.1), 0 30px 80px -40px rgb(0 0 0 / 0.9);
+}
+.app-card::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0.22; mix-blend-mode: overlay; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.app-card::after {
+  /* o ícone da casa, grande e quase apagado, sangrando à direita: textura de marca */
+  /* T-040: o medalhão final da casa (o símbolo do Figma), no lugar do arco de linhas antigo */
+  content: ""; position: absolute; z-index: -1; right: -4%; bottom: -38%; width: 42%; aspect-ratio: 300 / 296; opacity: 0.05; pointer-events: none;
+  background: url("/id/abertura/casa-simbolo-medalhao.svg") center / contain no-repeat; filter: grayscale(1);
+}
+.app-icone { display: block; border-radius: 50%; background: url("/id/abertura/casa-simbolo-medalhao.svg") center / contain no-repeat;
+  aspect-ratio: 300 / 296; filter: drop-shadow(0 0 18px rgb(243 215 166 / 0.25)); }
+.app-assinatura { font-family: var(--display); font-optical-sizing: auto; font-variation-settings: "SOFT" 50; font-weight: 500; line-height: 0.86; letter-spacing: -0.03em; color: #f6ead6; }
+.app-assinatura i { font-style: italic; font-weight: 400; color: #f3d7a6; }
+.loja {
+  display: inline-flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px 0 14px; border-radius: 12px;
+  background: #000; color: #fff; box-shadow: inset 0 0 0 1px rgb(166 166 166 / 0.55);
+  transition: transform var(--dur-base, 200ms) var(--ease-out), box-shadow var(--dur-rapida, 150ms) var(--ease-out);
+}
+.loja:hover { box-shadow: inset 0 0 0 1px rgb(220 220 220 / 0.8), 0 10px 24px -12px rgb(0 0 0 / 0.8); transform: translateY(-1px); }
+.loja:active { transform: scale(0.98); }
+.loja:focus-visible { outline: 2px solid #e3c88f; outline-offset: 2px; }
+.loja small { display: block; font-size: 10.5px; line-height: 1; letter-spacing: 0.01em; color: rgb(255 255 255 / 0.86); }
+.loja b { display: block; margin-top: 3px; font-size: 19px; line-height: 1; font-weight: 600; letter-spacing: -0.02em; }

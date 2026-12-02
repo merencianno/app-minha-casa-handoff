@@ -1,0 +1,6 @@
+/* "Editar minha casa" (T-024, item 49): o modal vai por portal, fora do .ui-casa.dark, então a variante dark: do
+   Tailwind não chega nele. O segmento escolhido no escuro sobe para um cinza claro em vez de afundar no cartão. */
+:root:has(.ui-casa.dark) [data-editar-casa] [role="radio"][aria-checked="true"] {
+  background: rgb(255 255 255 / 0.13);
+  box-shadow: none;
+}

@@ -1,0 +1,119 @@
+/* A abertura de cada app (T-025, #24, tarefa 3; refeita no T-040: ≤ 900 ms, só a primeira entrada da sessão; TransicaoDeFrente.tsx). Mora num portal no <body>,
+   fora da .ui-casa: o "reduzir movimento" é tratado aqui e no componente, não pela regra geral.
+   As cores são as dos apps, já em uso na casa (ui-casa.css): o fundo é a cor de ação de cada um (Minha Casa: a ameixa
+   --primary #2a1446 com o brilho roxo da noite, 112 72 208; Charlie: o verde --primary da paleta verde, #15803d, com o
+   menta #3fae7a; Fórum: o azul --primary do Fórum, #2456c9, com o #5b8def) e a logo vem no tom da marca no escuro
+   (--cor-casa #f3d7a6, --cor-charlie #d6eebe, --cor-forum #d5e2ff). */
+
+:root:has(.ui-casa) {
+  --tf-casa-fundo: #2a1446;
+  --tf-casa-brilho: 112 72 208;
+  --tf-casa-borda: #12081f;
+  --tf-casa-logo: #f3d7a6;
+  --tf-charlie-fundo: #15803d;
+  --tf-charlie-brilho: 63 174 122;
+  --tf-charlie-borda: #0b4a23;
+  --tf-charlie-logo: #eef9e9;
+  --tf-forum-fundo: #2456c9;
+  --tf-forum-brilho: 91 141 239;
+  --tf-forum-borda: #12337f;
+  --tf-forum-logo: #d5e2ff;
+}
+
+.transicao-frente {
+  --tf-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --tf-ease-io: cubic-bezier(0.65, 0, 0.35, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  cursor: default;
+  touch-action: none;
+}
+.tf-cor {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: var(--tf-logo);
+  background:
+    radial-gradient(60% 55% at 50% 48%, rgb(var(--tf-brilho) / 0.42) 0%, rgb(var(--tf-brilho) / 0.14) 46%, transparent 78%),
+    radial-gradient(140% 120% at 50% 50%, var(--tf-fundo) 40%, var(--tf-borda) 100%);
+  will-change: opacity, transform;
+}
+.transicao-frente[data-app="casa"] { --tf-fundo: var(--tf-casa-fundo); --tf-brilho: var(--tf-casa-brilho); --tf-borda: var(--tf-casa-borda); }
+.transicao-frente[data-app="charlie"] { --tf-fundo: var(--tf-charlie-fundo); --tf-brilho: var(--tf-charlie-brilho); --tf-borda: var(--tf-charlie-borda); }
+.transicao-frente[data-app="forum"] { --tf-fundo: var(--tf-forum-fundo); --tf-brilho: var(--tf-forum-brilho); --tf-borda: var(--tf-forum-borda); }
+
+/* A logo horizontal final de cada app (clara sobre o escuro, public/id/abertura/), na proporção do arquivo. A altura
+   segue a presença de cada desenho: a Casa e o Fórum são finos e longos, o Charlie é mais alto (a gravura). */
+.tf-logo {
+  --tf-larg: min(76vw, 420px);
+  display: block;
+  width: var(--tf-larg);
+  aspect-ratio: var(--tf-ar);
+  animation: tf-subir 340ms var(--tf-ease) var(--tf-a-logo, 120ms) both;
+  will-change: transform, opacity;
+}
+.tf-logo[data-app-logo="casa"] { --tf-larg: min(78vw, 440px); }
+.tf-logo[data-app-logo="charlie"] { --tf-larg: min(64vw, 340px); }
+.tf-logo[data-app-logo="forum"] { --tf-larg: min(60vw, 320px); }
+.tf-logo-img { display: block; width: 100%; height: 100%; }
+@keyframes tf-subir {
+  from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+/* 1. Cobrir: pelo clique, a cor nasce do ponto tocado e cobre a tela. */
+.transicao-frente[data-entrada="clique"][data-fase="montando"] .tf-cor {
+  animation: tf-cobrir 300ms var(--tf-ease-io) both;
+}
+@keyframes tf-cobrir {
+  from { clip-path: circle(0px at var(--tf-x) var(--tf-y)); }
+  to { clip-path: circle(var(--tf-r, 150vmax) at var(--tf-x) var(--tf-y)); }
+}
+/* Sem clique (voltar/avançar, busca), a cor já entra cobrindo e a logo começa logo. */
+.transicao-frente[data-entrada="direta"] { --tf-a-logo: 0ms; }
+
+/* Saída em opacidade e transform, sem máscara radial repintada em cada quadro. */
+.transicao-frente[data-fase="abrindo"] .tf-cor {
+  animation: tf-saida 300ms cubic-bezier(0.55, 0, 0.25, 1) both;
+}
+.transicao-frente[data-fase="abrindo"] .tf-logo {
+  animation: tf-sumir 240ms ease-in both;
+}
+@keyframes tf-saida {
+  to { opacity: 0; transform: scale(1.025); }
+}
+@keyframes tf-sumir {
+  to { opacity: 0; transform: scale(1.08); }
+}
+
+/* Pular (toque ou tecla): a cor some num fade curto. */
+.transicao-frente[data-fase="pulando"] .tf-cor {
+  animation: tf-esmaecer 160ms ease-out both;
+}
+@keyframes tf-esmaecer {
+  to { opacity: 0; }
+}
+
+/* Reduzir movimento: sem cor nem logo; o fundo da tela nova some em 200 ms sobre ela. */
+.transicao-frente[data-entrada="reduzida"] .tf-cor {
+  background: var(--background);
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: tf-esmaecer 200ms linear both;
+}
+.transicao-frente[data-entrada="reduzida"] .tf-logo { display: none; }
+
+/* A capa do primeiro carregamento (AberturaInicial): já cobre no primeiro quadro, a logo sobe e tudo se dissolve
+   sozinho em 860 ms, sem depender do JavaScript. ?abertura=parada segura a capa (o print da apresentação). */
+.tf-inicial { --tf-a-logo: 60ms; animation: tf-inicial-sai 300ms cubic-bezier(0.55, 0, 0.25, 1) 560ms both; }
+.tf-inicial[data-parada] { animation: none; }
+@keyframes tf-inicial-sai {
+  to { opacity: 0; visibility: hidden; transform: scale(1.025); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tf-inicial { display: none; }
+  .tf-logo { animation: none; }
+}

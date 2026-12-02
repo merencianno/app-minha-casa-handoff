@@ -1,0 +1,772 @@
+/* Charlie (proposta T-011, T-015). CSS comum fora do Tailwind: só o que utilitário não resolve bem.
+   Tokens vêm do ui-casa.css (tema dia, acento casa|capa). */
+
+/* ---------- Fontes do Charlie (log §25) ----------
+   Fraunces (casa) nos títulos e destaques; SF na interface; corpo de leitura em --font-leitura.
+   A Newsreader é a serifa de leitura DECIDIDA pela direção (2026-10-13, pedido 65, T-024): editor (.doc-texto), estudo
+   publicado, caderno de vídeo, gravador, transcritor e citações (.leitura-charlie). Títulos seguem na Fraunces.
+   --font-caneta: assinatura à mão provisória (Mrs Saint Delafield) até a definitiva da T-014. */
+.ui-casa { --font-leitura: var(--display); --font-caneta: cursive; }
+.fontes-charlie {
+  --font-leitura: var(--f-newsreader), Georgia, serif;
+  --font-caneta: var(--f-delafield), cursive;
+}
+.ui-casa[data-frente="charlie"] .t-leitura,
+.leitura-charlie {
+  font-family: var(--font-leitura);
+  font-optical-sizing: auto;
+}
+
+/* ---------- Documento do editor ---------- */
+.editor-charlie {
+  background: var(--background);
+  color: var(--foreground);
+  transition: background-color var(--dur-painel) var(--ease-out), color var(--dur-painel) var(--ease-out);
+}
+.editor-charlie[data-tema="sepia"] {
+  --background: #e9ddc8;
+  --foreground: #33291f;
+  --ink-body: #524538;
+  --card: #f0e5d1;
+  --card-foreground: #33291f;
+  --popover: #f0e5d1;
+  --popover-foreground: #33291f;
+  --secondary: rgb(67 49 30 / 0.08);
+  --secondary-foreground: #33291f;
+  --muted: #dfd0b7;
+  --muted-foreground: #71614f;
+  --accent: rgb(67 49 30 / 0.08);
+  --accent-foreground: #33291f;
+  --border: rgb(67 49 30 / 0.16);
+  --input: rgb(67 49 30 / 0.2);
+  --linha-sutil: rgb(67 49 30 / 0.16);
+  --filete: rgb(67 49 30 / 0.2);
+  --item-hover: rgb(67 49 30 / 0.07);
+  --item-ativo: rgb(67 49 30 / 0.12);
+  --glass-bg-fino: #e9ddc8;
+  --glass-bg: #f0e5d1;
+  --glass-lente: none;
+  --glass-realce: inset 0 1px 0 rgb(255 248 228 / 0.55);
+  color-scheme: light;
+}
+.editor-charlie[data-tema="escuro"] {
+  --background: #141317;
+  --foreground: #f2eee7;
+  --ink-body: rgb(242 238 231 / 0.82);
+  --card: #1d1b20;
+  --card-foreground: #f2eee7;
+  --popover: #242128;
+  --popover-foreground: #f2eee7;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f2eee7;
+  --muted: #27242b;
+  --muted-foreground: #b0a9b4;
+  --accent: rgb(255 255 255 / 0.08);
+  --accent-foreground: #f2eee7;
+  --border: rgb(255 255 255 / 0.12);
+  --input: rgb(255 255 255 / 0.16);
+  --linha-sutil: rgb(255 255 255 / 0.12);
+  --filete: rgb(255 255 255 / 0.12);
+  --item-hover: rgb(255 255 255 / 0.07);
+  --item-ativo: rgb(255 255 255 / 0.11);
+  --glass-bg-fino: #141317;
+  --glass-bg: #1d1b20;
+  --glass-lente: none;
+  --glass-realce: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  color-scheme: dark;
+}
+.editor-charlie > .sticky,
+.editor-charlie > footer { background: var(--background); color: var(--foreground); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root:has(.editor-charlie[data-tema="papel"]) body { background: #f6f2ea; }
+:root:has(.editor-charlie[data-tema="sepia"]) body { background: #e9ddc8; }
+:root:has(.editor-charlie[data-tema="escuro"]) body { background: #141317; }
+.doc-charlie {
+  /* a folha descola do fundo (liquid glass, pedido 88): reflexo no alto e sombra suave */
+  box-shadow: var(--glass-realce), var(--sombra-descola);
+  --doc-fundo: var(--card);
+  --doc-tinta: var(--foreground);
+  --doc-corpo: var(--ink-body);
+  --doc-suave: var(--muted-foreground);
+  --doc-linha: var(--linha-sutil);
+  --doc-zoom: 1;
+  background: var(--doc-fundo);
+  color: var(--doc-corpo);
+  transition: background-color var(--dur-painel) var(--ease-out), color var(--dur-painel) var(--ease-out);
+}
+.doc-charlie[data-tema="sepia"] {
+  --doc-fundo: #f0e5d1;
+  --doc-tinta: #33271a;
+  --doc-corpo: rgb(51 39 26 / 0.84);
+  --doc-suave: #7d6a52;
+  --doc-linha: rgb(51 39 26 / 0.12);
+}
+.doc-charlie[data-tema="escuro"] {
+  --doc-fundo: #141317;
+  --doc-tinta: #f2eee7;
+  --doc-corpo: rgb(242 238 231 / 0.8);
+  --doc-suave: #a49cad;
+  --doc-linha: rgb(255 255 255 / 0.09);
+  color-scheme: dark;
+}
+.doc-texto {
+  font-family: var(--font-leitura);
+  font-optical-sizing: auto;
+  font-size: calc(1.125rem * var(--doc-zoom));
+  line-height: 1.72;
+  color: var(--doc-corpo);
+  outline: none;
+  caret-color: var(--destaque);
+}
+.doc-texto[data-familia="sem-serifa"] { font-family: var(--sf); font-size: calc(1.0625rem * var(--doc-zoom)); }
+@media (min-width: 64rem) { .doc-texto { font-size: calc(1.1875rem * var(--doc-zoom)); } }
+.doc-texto > * + * { margin-top: 0.9em; }
+.doc-texto :is(h1, h2, h3) {
+  font-family: var(--display);
+  font-variation-settings: "SOFT" 50;
+  color: var(--doc-tinta);
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+.doc-texto h1 { font-size: 2em; line-height: 1.1; font-weight: 400; margin-bottom: 0.6em; }
+.doc-texto h2 { font-size: 1.35em; line-height: 1.25; font-weight: 500; margin-top: 1.8em; }
+.doc-texto h3 { font-size: 1.12em; line-height: 1.3; font-weight: 600; margin-top: 1.4em; }
+.doc-texto strong { color: var(--doc-tinta); font-weight: 600; }
+.doc-texto :is(ul, ol) { padding-left: 1.3em; }
+.doc-texto ul { list-style: disc; }
+.doc-texto ol { list-style: decimal; }
+.doc-texto li + li { margin-top: 0.3em; }
+.doc-texto li::marker { color: var(--doc-suave); }
+.doc-texto blockquote {
+  padding-left: 1.1em;
+  border-left: 2px solid var(--destaque);
+  font-style: italic;
+  color: var(--doc-tinta);
+}
+.doc-texto p.epi { text-align: center; font-style: italic; color: var(--doc-suave); max-width: 32em; margin-inline: auto; }
+.doc-texto p.vazio { color: var(--doc-suave); }
+/* Marca-texto (T-025, tarefa 6): as cores e as duas fileiras do original (Ícaro, 14/08: "a cor de cima (mais forte) é
+   para destaques menores e mais importantes, e o tom de baixo, mais pastel, para marcações de parágrafos maiores"),
+   com uma paleta por tema ("tratar os três temas como sessões diferentes"). As chaves são as do original, gravadas no
+   texto: h1 amarelo, h5 laranja, h2 verde, h3 azul, h4 rosa, h6 roxo; a fileira pastel leva data-hls="s".
+   Papel: a caneta fluorescente (60%) e o pastel de pigmento mais fundo (20%). */
+/* §357 (T-040): quatro canetas — amarelo (h1), vermelho (h4), azul (h3) e verde (h2); as chaves antigas h5 (laranja) e
+   h6 (roxo) dos textos de exemplo leem como vermelho e azul. Translúcidas sobre o texto, legíveis nos três temas. */
+.ui-casa {
+  --hl-h1: rgb(255 221 51 / 0.55); --hl-h4: rgb(240 84 84 / 0.38); --hl-h3: rgb(66 140 255 / 0.34); --hl-h2: rgb(64 196 96 / 0.38);
+  --hl-h5: var(--hl-h4); --hl-h6: var(--hl-h3);
+  --hls-h1: rgb(250 204 21 / 0.2); --hls-h4: rgb(220 60 60 / 0.16); --hls-h3: rgb(40 110 230 / 0.16); --hls-h2: rgb(40 160 70 / 0.18);
+  --hls-h5: var(--hls-h4); --hls-h6: var(--hls-h3);
+}
+/* Sépia: as mesmas canetas um pouco mais fundas. */
+.doc-charlie[data-tema="sepia"] {
+  --hl-h1: rgb(230 190 40 / 0.5); --hl-h4: rgb(214 70 60 / 0.36); --hl-h3: rgb(50 120 210 / 0.32); --hl-h2: rgb(60 160 80 / 0.36);
+  --hl-h5: var(--hl-h4); --hl-h6: var(--hl-h3);
+  --hls-h1: rgb(182 140 10 / 0.28); --hls-h4: rgb(170 50 40 / 0.22); --hls-h3: rgb(30 90 170 / 0.22); --hls-h2: rgb(50 120 60 / 0.24);
+  --hls-h5: var(--hls-h4); --hls-h6: var(--hls-h3);
+}
+/* Escuro: a caneta forte quase cheia, com letra escura (a regra abaixo); o pastel em véu com um fio embaixo. */
+.doc-charlie[data-tema="escuro"] {
+  --hl-h1: rgb(255 214 10 / 0.92); --hl-h4: rgb(255 96 96 / 0.9); --hl-h3: rgb(92 160 255 / 0.9); --hl-h2: rgb(90 220 120 / 0.9);
+  --hl-h5: var(--hl-h4); --hl-h6: var(--hl-h3);
+  --hls-h1: rgb(255 214 10 / 0.14); --hls-h4: rgb(255 96 96 / 0.14); --hls-h3: rgb(92 160 255 / 0.14); --hls-h2: rgb(90 220 120 / 0.14);
+  --hls-h5: var(--hls-h4); --hls-h6: var(--hls-h3);
+}
+.doc-texto mark { color: inherit; border-radius: 3px; padding: 0 0.12em; background: var(--marca, var(--hl-h1)); }
+.doc-texto mark[data-hl="h1"], .marca-amostra[data-hl="h1"] { --marca: var(--hl-h1); }
+.doc-texto mark[data-hl="h5"], .marca-amostra[data-hl="h5"] { --marca: var(--hl-h5); }
+.doc-texto mark[data-hl="h2"], .marca-amostra[data-hl="h2"] { --marca: var(--hl-h2); }
+.doc-texto mark[data-hl="h3"], .marca-amostra[data-hl="h3"] { --marca: var(--hl-h3); }
+.doc-texto mark[data-hl="h4"], .marca-amostra[data-hl="h4"] { --marca: var(--hl-h4); }
+.doc-texto mark[data-hl="h6"], .marca-amostra[data-hl="h6"] { --marca: var(--hl-h6); }
+.doc-texto mark[data-hl="h1"][data-hls="s"], .marca-amostra[data-hl="h1"][data-hls="s"] { --marca: var(--hls-h1); }
+.doc-texto mark[data-hl="h5"][data-hls="s"], .marca-amostra[data-hl="h5"][data-hls="s"] { --marca: var(--hls-h5); }
+.doc-texto mark[data-hl="h2"][data-hls="s"], .marca-amostra[data-hl="h2"][data-hls="s"] { --marca: var(--hls-h2); }
+.doc-texto mark[data-hl="h3"][data-hls="s"], .marca-amostra[data-hl="h3"][data-hls="s"] { --marca: var(--hls-h3); }
+.doc-texto mark[data-hl="h4"][data-hls="s"], .marca-amostra[data-hl="h4"][data-hls="s"] { --marca: var(--hls-h4); }
+.doc-texto mark[data-hl="h6"][data-hls="s"], .marca-amostra[data-hl="h6"][data-hls="s"] { --marca: var(--hls-h6); }
+.doc-texto mark.fg { background: none; color: var(--destaque); padding: 0; }
+.doc-charlie[data-tema="escuro"] .doc-texto mark:not(.fg, [data-hls="s"]) { color: #15181d; box-shadow: 0 0 6px rgb(from var(--marca) r g b / 0.55); }
+.doc-charlie[data-tema="escuro"] .doc-texto mark[data-hls="s"] { border-bottom: 2px solid rgb(from var(--marca) r g b / 0.9); }
+.ui-casa.dark .doc-texto mark:not(.fg, [data-hls="s"]) { color: #15181d; }
+/* A amostra da bolha mostra a cor já misturada com o papel do tema: é o que a marca vai ser no texto. Medidas do
+   original: quadrado de 18, raio 5 ("quadrado lê como amostra de tinta, não como botão de rádio"), aro de 2,5 na
+   escolhida. */
+.marca-amostra {
+  width: 18px; height: 18px; border-radius: 5px; flex: none; cursor: pointer; padding: 0;
+  border: 2.5px solid transparent;
+  background: linear-gradient(var(--marca) 0 0) padding-box, linear-gradient(var(--doc-fundo, #fff) 0 0) padding-box;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.18);
+  transition: transform 0.1s;
+}
+.marca-amostra:hover { transform: scale(1.18); }
+/* A bolha do marca-texto no nosso vidro, mas opaca: o texto de baixo não aparece através dela (04b). */
+.vidro-casa.bolha-opaca { background: var(--glass-lente), color-mix(in srgb, var(--card) 97%, transparent); }
+.marca-amostra:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.marca-amostra[aria-pressed="true"] { border-color: var(--doc-tinta, currentColor); }
+/* Comentário (pontilhado) e anotação (sublinhado cheio): a nota mora na margem. */
+.doc-texto .cmt { text-decoration: underline dotted 2px; text-decoration-color: var(--cor-nota, #c0507f); text-underline-offset: 4px; cursor: pointer; }
+.doc-texto .ann { text-decoration: underline solid 1.5px; text-decoration-color: var(--cor-nota, #d39b1d); text-underline-offset: 4px; cursor: pointer; }
+.doc-texto [data-c="t2"] { --cor-nota: #3f9a56; }
+.doc-texto [data-c="t3"] { --cor-nota: #3d77c7; }
+.doc-texto [data-c="t4"] { --cor-nota: #d4a514; }
+.doc-texto [data-c="t7"] { --cor-nota: #d1801f; }
+.doc-texto [data-c="t5"] { --cor-nota: #c0507f; }
+.doc-texto [data-c="t6"] { --cor-nota: #7a5bc9; }
+/* Estilos editoriais do produto: Boxe, Faixa, Aparte. */
+.doc-texto .boxe { background: color-mix(in srgb, var(--doc-tinta) 4%, transparent); border-radius: 14px; padding: 1em 1.2em; }
+.doc-texto .faixa { background: color-mix(in srgb, var(--destaque) 9%, transparent); border-left: 3px solid var(--destaque); padding: 0.7em 1em; }
+.doc-texto .aparte { font-size: 0.86em; color: var(--doc-suave); border-block: 1px solid var(--doc-linha); padding: 0.6em 0; }
+/* Divisor de páginas */
+.doc-texto hr { border: 0; height: 1px; background: var(--doc-linha); margin: 2em 0; }
+/* Resultado da busca no texto (Highlight API): a regra ::highlight vai por <style> no Editor.tsx, porque o
+   parser de CSS do Turbopack ainda não aceita o pseudo-elemento. */
+
+/* ---------- Prévia em hover (vídeos): SUBSTITUTO do vídeo, Ken Burns em CSS ---------- */
+@keyframes charlie-kenburns {
+  from { transform: scale(1) translate(0, 0); }
+  to { transform: scale(1.14) translate(-2.5%, -2%); }
+}
+@keyframes charlie-barra { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.previa-thumb .previa-img { transform-origin: 60% 45%; }
+.previa-thumb[data-tocando] .previa-img { animation: charlie-kenburns 9s linear forwards; }
+.previa-thumb .previa-barra { transform-origin: left; transform: scaleX(0); }
+.previa-thumb[data-tocando] .previa-barra { animation: charlie-barra 9s linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .previa-thumb[data-tocando] .previa-img,
+  .previa-thumb[data-tocando] .previa-barra { animation: none !important; }
+}
+
+/* ---------- Gravador: onda ao vivo ---------- */
+@keyframes charlie-pulso { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.pulso-gravando { animation: charlie-pulso 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulso-gravando { animation: none; } }
+
+/* ---------- Editor: corpo em níveis, mídia, tabela, vazio ---------- */
+.doc-texto p.c1 { font-size: 1.12em; color: var(--doc-tinta); }
+.doc-texto p.c3 { font-size: 0.9em; color: var(--doc-suave); }
+.doc-texto:empty::before { content: attr(data-vazio); color: var(--doc-suave); pointer-events: none; }
+.doc-texto figure.midia { border-radius: 12px; background: color-mix(in srgb, var(--doc-tinta) 6%, transparent); aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; font-family: var(--sf); font-size: 0.8rem; color: var(--doc-suave); }
+.doc-texto table { width: 100%; border-collapse: collapse; font-family: var(--sf); font-size: 0.85em; }
+.doc-texto td { border: 1px solid var(--doc-linha); padding: 0.5em 0.7em; height: 2.2em; }
+.doc-texto .piscar { animation: charlie-piscar 1.2s var(--ease-out); }
+@keyframes charlie-piscar { 0%, 60% { background-color: rgb(250 214 92 / 0.6); } 100% { background-color: transparent; } }
+@media print {
+  .ui-casa header, .ui-casa nav, .ui-casa aside, .nao-imprime { display: none !important; }
+  .doc-charlie { background: #fff !important; }
+}
+
+/* ---------- Editor: tela cheia, âncoras do sumário, foco ---------- */
+.editor-charlie:fullscreen { background: var(--ambiente), var(--background); overflow-y: auto; }
+.editor-charlie:fullscreen > .sticky { top: 0; }
+/* A folha em branco (T-025, tarefa 4): o editor abre sem a casca e a folha ocupa a tela de ponta a ponta, sem a moldura
+   de cartão nem a sombra que a descolava do fundo. */
+.editor-charlie > .doc-charlie { box-shadow: none; }
+.doc-texto :is(h1, h2, h3) { scroll-margin-top: 8rem; }
+.editor-charlie[data-modo="foco"] .doc-texto { margin-top: 6vh; }
+.doc-texto[contenteditable="false"] { caret-color: transparent; }
+
+/* ---------- Caderno de vídeo: barra do tempo ---------- */
+.barra-video { appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; height: 16px; }
+.barra-video::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, #fff var(--p, 0%), rgb(255 255 255 / 0.32) var(--p, 0%));
+}
+.barra-video::-moz-range-track { height: 4px; border-radius: 999px; background: rgb(255 255 255 / 0.32); }
+.barra-video::-moz-range-progress { height: 4px; border-radius: 999px; background: #fff; }
+.barra-video::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / 0.4); transition: transform var(--dur-rapida) var(--ease-out); }
+.barra-video::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: #fff; }
+.barra-video:hover::-webkit-slider-thumb { transform: scale(1.15); }
+
+/* ---------- Transcritor: barra do áudio (no papel) ---------- */
+.barra-audio { appearance: none; -webkit-appearance: none; background: transparent; cursor: pointer; }
+.barra-audio::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary) var(--p, 0%), var(--controle-sec-hover) var(--p, 0%));
+}
+.barra-audio::-moz-range-track { height: 4px; border-radius: 999px; background: var(--controle-sec-hover); }
+.barra-audio::-moz-range-progress { height: 4px; border-radius: 999px; background: var(--primary); }
+.barra-audio::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; margin-top: -5px; border-radius: 50%; background: var(--primary); box-shadow: 0 0 0 3px var(--card); }
+.barra-audio::-moz-range-thumb { width: 14px; height: 14px; border: 0; border-radius: 50%; background: var(--primary); }
+
+/* ---------- Editor: comentários e anotações na margem (lote G, item 1; formas e lombada do zip) ---------- */
+.nota-cartao { cursor: pointer; }
+.nota-cartao-in {
+  position: relative; padding: 8px 24px 8px 12px; border-radius: 10px; overflow-wrap: anywhere;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 14px rgb(0 0 0 / 0.07);
+  transition: transform var(--dur-rapida) var(--ease-out), box-shadow var(--dur-rapida) var(--ease-out);
+}
+.nota-cartao:hover .nota-cartao-in { transform: translateY(-1px); box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 7px 20px rgb(0 0 0 / 0.1); }
+.nota-cartao[data-forma="round"] .nota-cartao-in { border-radius: 999px 10px 10px 999px; padding-left: 19px; }
+.nota-cartao[data-forma="arrow"] .nota-cartao-in { clip-path: polygon(17px 0, 100% 0, 100% 100%, 17px 100%, 0 50%); padding-left: 25px; box-shadow: none; }
+.nota-cartao[data-forma="flag"] .nota-cartao-in { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 15px 50%); padding-left: 25px; box-shadow: none; }
+.nota-cartao[data-forma="arrow"], .nota-cartao[data-forma="flag"] { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.05)) drop-shadow(0 4px 14px rgb(0 0 0 / 0.07)); }
+.nota-formas {
+  position: absolute; top: -31px; left: 2px; z-index: 6; display: flex; gap: 2px; padding: 3px 6px;
+  background: var(--card); border-radius: 999px; box-shadow: 0 6px 22px rgb(0 0 0 / 0.09), 0 1px 3px rgb(0 0 0 / 0.05);
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity var(--dur-rapida) var(--ease-out), transform var(--dur-rapida) var(--ease-out);
+}
+.nota-formas::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 10px; }
+.nota-cartao:hover .nota-formas, .nota-cartao:focus-within .nota-formas { opacity: 1; transform: none; pointer-events: auto; }
+.nota-formas button { display: flex; align-items: center; padding: 2px 4px; border-radius: 999px; color: var(--muted-foreground); }
+.nota-formas button:hover { background: var(--item-hover); color: var(--foreground); }
+.nota-formas button[aria-pressed="true"] { background: color-mix(in srgb, var(--destaque) 13%, transparent); color: var(--destaque); }
+.nota-lombada {
+  display: flex; align-items: center; gap: 8px; width: 196px; height: 31px; padding: 0 26px 0 11px;
+  border-left: 3px solid; border-radius: 8px; white-space: nowrap; overflow: hidden;
+  background: color-mix(in srgb, var(--doc-tinta) 4%, var(--doc-fundo)); color: var(--doc-tinta);
+  font-size: 11.8px; font-weight: 550;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 14px rgb(0 0 0 / 0.07);
+  transition: transform var(--dur-rapida) var(--ease-out), box-shadow var(--dur-rapida) var(--ease-out);
+}
+.nota-lombada:hover { transform: translateY(-1px); box-shadow: 0 2px 4px rgb(0 0 0 / 0.07), 0 7px 20px rgb(0 0 0 / 0.1); }
+.nota-x {
+  position: absolute; top: 6px; right: 6px; display: flex; width: 17px; height: 17px; align-items: center; justify-content: center;
+  border-radius: 50%; color: var(--doc-suave); font-size: 13px; line-height: 1; opacity: 0;
+  transition: opacity var(--dur-rapida) var(--ease-out), background-color var(--dur-rapida) var(--ease-out);
+}
+.nota-lombada-envolve .nota-x { top: 7px; }
+.nota-cartao:hover .nota-x, .nota-lombada-envolve:hover .nota-x, .nota-x:focus-visible { opacity: 1; }
+.nota-x:hover { background: color-mix(in srgb, #c25555 14%, transparent); color: #c25555; }
+@media (hover: none) { .nota-x { opacity: 1; } }
+.nota-corpo h1 { font-size: 1.45em; font-weight: 600; margin: 0.5em 0 0.3em; }
+.nota-corpo h2 { font-size: 1.28em; font-weight: 600; margin: 0.5em 0 0.25em; }
+.nota-corpo h3 { font-size: 1.14em; font-weight: 600; margin: 0.45em 0 0.2em; }
+.nota-corpo p { margin: 0.45em 0; }
+.nota-corpo p.c1 { font-size: 1.16em; }
+.nota-corpo p.c2 { font-size: 1.07em; }
+.nota-corpo img { max-width: 100%; border-radius: 6px; }
+.nota-corpo a { color: var(--destaque); text-decoration: underline; text-underline-offset: 2px; }
+
+/* ---------- Editor: blocos do zip (lote G, item 2): divisor, mídia, tabela ---------- */
+.doc-texto .ed-divider { margin: 1.1em auto; padding: 16px 0; user-select: none; text-align: center; border-radius: 8px; color: var(--doc-suave); transition: background-color var(--dur-rapida) var(--ease-out); }
+.editor-charlie[data-modo="editar"] .doc-texto .ed-divider:hover { background: color-mix(in srgb, var(--doc-tinta) 4%, transparent); }
+.doc-texto .ed-divider[data-style="line"]::before { content: ""; display: block; width: 38%; margin: 0 auto; border-top: 1px solid var(--doc-linha); }
+.doc-texto .ed-divider[data-style="stars"]::before { content: "\2733\FE0E   \2733\FE0E   \2733\FE0E"; white-space: pre; font-size: 0.85em; letter-spacing: 0.15em; }
+.doc-texto .ed-divider[data-style="classic"]::before { content: "\2014  \269C\FE0E  \2014"; white-space: pre; font-size: 1.05em; font-family: var(--font-leitura); }
+:is(.doc-texto, .vid-com) .ed-media { display: block; margin: 1.2em auto; position: relative; }
+:is(.doc-texto, .vid-com) .ed-media, :is(.doc-texto, .vid-com) .ed-media * { caret-color: transparent; }
+.doc-texto .ed-media[data-align="left"] { margin-left: 0; margin-right: auto; }
+.doc-texto .ed-media[data-align="right"] { margin-left: auto; margin-right: 0; }
+.doc-texto .ed-media[data-size="10"] { width: 10%; } .doc-texto .ed-media[data-layout="side"][data-size="10"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="10"] img { width: 10%; }
+.doc-texto .ed-media[data-size="15"] { width: 15%; } .doc-texto .ed-media[data-layout="side"][data-size="15"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="15"] img { width: 15%; }
+.doc-texto .ed-media[data-size="20"] { width: 20%; } .doc-texto .ed-media[data-layout="side"][data-size="20"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="20"] img { width: 20%; }
+.doc-texto .ed-media[data-size="25"] { width: 25%; } .doc-texto .ed-media[data-layout="side"][data-size="25"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="25"] img { width: 25%; }
+.doc-texto .ed-media[data-size="30"] { width: 30%; } .doc-texto .ed-media[data-layout="side"][data-size="30"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="30"] img { width: 30%; }
+.doc-texto .ed-media[data-size="35"] { width: 35%; } .doc-texto .ed-media[data-layout="side"][data-size="35"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="35"] img { width: 35%; }
+.doc-texto .ed-media[data-size="40"] { width: 40%; } .doc-texto .ed-media[data-layout="side"][data-size="40"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="40"] img { width: 40%; }
+.doc-texto .ed-media[data-size="45"] { width: 45%; } .doc-texto .ed-media[data-layout="side"][data-size="45"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="45"] img { width: 45%; }
+.doc-texto .ed-media[data-size="50"] { width: 50%; } .doc-texto .ed-media[data-layout="side"][data-size="50"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="50"] img { width: 50%; }
+.doc-texto .ed-media[data-size="55"] { width: 55%; } .doc-texto .ed-media[data-layout="side"][data-size="55"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="55"] img { width: 55%; }
+.doc-texto .ed-media[data-size="60"] { width: 60%; } .doc-texto .ed-media[data-layout="side"][data-size="60"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="60"] img { width: 60%; }
+.doc-texto .ed-media[data-size="65"] { width: 65%; } .doc-texto .ed-media[data-layout="side"][data-size="65"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="65"] img { width: 65%; }
+.doc-texto .ed-media[data-size="70"] { width: 70%; } .doc-texto .ed-media[data-layout="side"][data-size="70"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="70"] img { width: 70%; }
+.doc-texto .ed-media[data-size="75"] { width: 75%; } .doc-texto .ed-media[data-layout="side"][data-size="75"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="75"] img { width: 75%; }
+.doc-texto .ed-media[data-size="80"] { width: 80%; } .doc-texto .ed-media[data-layout="side"][data-size="80"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="80"] img { width: 80%; }
+.doc-texto .ed-media[data-size="85"] { width: 85%; } .doc-texto .ed-media[data-layout="side"][data-size="85"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="85"] img { width: 85%; }
+.doc-texto .ed-media[data-size="90"] { width: 90%; } .doc-texto .ed-media[data-layout="side"][data-size="90"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="90"] img { width: 90%; }
+.doc-texto .ed-media[data-size="95"] { width: 95%; } .doc-texto .ed-media[data-layout="side"][data-size="95"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="95"] img { width: 95%; }
+.doc-texto .ed-media[data-size="100"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="100"] { width: 100%; } .doc-texto .ed-media[data-layout="side"][data-size="100"] img { width: 100%; }
+.doc-texto .ed-media[data-state="empty"] {
+  border: 1.5px dashed var(--doc-linha); background: color-mix(in srgb, var(--doc-tinta) 3%, transparent);
+  padding: 36px 16px; text-align: center; color: var(--doc-suave); cursor: pointer; border-radius: 12px;
+  font-family: var(--sf); font-size: 0.8em; transition: border-color var(--dur-rapida) var(--ease-out), color var(--dur-rapida) var(--ease-out);
+}
+.doc-texto .ed-media[data-state="empty"]:hover { border-color: var(--destaque); color: var(--doc-tinta); }
+.doc-texto .ed-media[data-state="empty"] span { user-select: none; }
+:is(.doc-texto, .vid-com) .ed-media img { display: block; width: 100%; border-radius: 10px; }
+:is(.doc-texto, .vid-com) .ed-media .vplayer { aspect-ratio: 16 / 9; background: linear-gradient(135deg, #15181c, #242a31); border-radius: 12px; overflow: hidden; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #cfd4da; }
+:is(.doc-texto, .vid-com) .ed-media .vthumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 0; }
+:is(.doc-texto, .vid-com) .ed-media .vshade { position: absolute; inset: 0; background: rgb(10 12 15 / 0.35); }
+:is(.doc-texto, .vid-com) .ed-media .vplay { position: relative; z-index: 1; width: 56px; height: 56px; border-radius: 50%; background: rgb(255 255 255 / 0.1); border: 1.5px solid rgb(255 255 255 / 0.4); cursor: pointer; display: flex; align-items: center; justify-content: center; transition: transform var(--dur-rapida) var(--ease-out), background-color var(--dur-rapida) var(--ease-out), border-color var(--dur-rapida) var(--ease-out); }
+:is(.doc-texto, .vid-com) .ed-media .vplay:hover { transform: scale(1.08); background: rgb(255 255 255 / 0.18); border-color: var(--destaque); }
+:is(.doc-texto, .vid-com) .ed-media .vplay::before { content: ""; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent #fff; margin-left: 4px; }
+:is(.doc-texto, .vid-com) .ed-media .vmeta { position: relative; z-index: 1; font-family: var(--sf); font-size: 12.5px; opacity: 0.9; text-shadow: 0 1px 3px rgb(0 0 0 / 0.55); }
+.doc-texto .ed-media[data-layout="side"] { display: flex; gap: 18px; align-items: flex-start; }
+.doc-texto .ed-media[data-layout="side"] img { flex-shrink: 0; }
+.doc-texto .msidecol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; align-self: stretch; }
+.doc-texto .mside { flex: 1; outline: none; font-size: 0.94em; line-height: 1.65; color: var(--doc-tinta); cursor: text; min-height: 3em; caret-color: var(--destaque); }
+.doc-texto .mside:empty::before { content: "Escreva ao lado da imagem…"; color: var(--doc-suave); }
+.doc-texto .mcount { align-self: flex-end; font-family: var(--sf); font-size: 11px; color: var(--doc-suave); user-select: none; font-variant-numeric: tabular-nums; }
+.doc-texto .mcount.warn { color: #c9921b; }
+.doc-texto .mcount.zero { color: #d95757; font-weight: 600; }
+.editor-charlie:not([data-modo="editar"]) .doc-texto .mcount { display: none; }
+.doc-texto table { table-layout: fixed; margin: 0.9em 0; }
+.doc-texto table[data-lock="off"] { table-layout: auto; }
+.doc-texto :is(td, th) { border: 1px solid var(--doc-linha); padding: 0.5em 0.7em; vertical-align: top; overflow-wrap: anywhere; }
+.doc-texto table[data-lock="off"] :is(td, th) { overflow-wrap: normal; }
+.doc-texto th { background: color-mix(in srgb, var(--doc-tinta) 5%, transparent); font-weight: 600; }
+.doc-texto :is(td, th) > p { margin: 0; }
+.doc-texto :is(td, th)[data-bg] { color: #1f2328; }
+.doc-texto :is(td, th)[data-bg="a1"] { background: #FBF3D5; }
+.doc-texto :is(td, th)[data-bg="a2"] { background: #F6E8B1; }
+.doc-texto :is(td, th)[data-bg="a3"] { background: #EFDA8C; }
+.doc-texto :is(td, th)[data-bg="a4"] { background: #E4C65F; }
+.doc-texto :is(td, th)[data-bg="a5"] { background: #CFA92F; }
+.doc-texto :is(td, th)[data-bg="b1"] { background: #E8F0E6; }
+.doc-texto :is(td, th)[data-bg="b2"] { background: #CFE1CA; }
+.doc-texto :is(td, th)[data-bg="b3"] { background: #AECFA6; }
+.doc-texto :is(td, th)[data-bg="b4"] { background: #86B87C; }
+.doc-texto :is(td, th)[data-bg="b5"] { background: #5C9450; }
+.doc-texto :is(td, th)[data-bg="c1"] { background: #E6ECF6; }
+.doc-texto :is(td, th)[data-bg="c2"] { background: #CBD9EE; }
+.doc-texto :is(td, th)[data-bg="c3"] { background: #A8C0E2; }
+.doc-texto :is(td, th)[data-bg="c4"] { background: #7E9FD1; }
+.doc-texto :is(td, th)[data-bg="c5"] { background: #5578B0; }
+.doc-texto :is(td, th)[data-bg="d1"] { background: #F7E9EC; }
+.doc-texto :is(td, th)[data-bg="d2"] { background: #ECCFD6; }
+.doc-texto :is(td, th)[data-bg="d3"] { background: #DCADB8; }
+.doc-texto :is(td, th)[data-bg="d4"] { background: #C58494; }
+.doc-texto :is(td, th)[data-bg="d5"] { background: #A65A6D; }
+.doc-texto :is(td, th)[data-bg="e1"] { background: #FAEBDD; }
+.doc-texto :is(td, th)[data-bg="e2"] { background: #F2D5BB; }
+.doc-texto :is(td, th)[data-bg="e3"] { background: #E6B892; }
+.doc-texto :is(td, th)[data-bg="e4"] { background: #D49563; }
+.doc-texto :is(td, th)[data-bg="e5"] { background: #B4703C; }
+.doc-texto :is(td, th)[data-bg="f1"] { background: #EFEAF6; }
+.doc-texto :is(td, th)[data-bg="f2"] { background: #DCD2EC; }
+.doc-texto :is(td, th)[data-bg="f3"] { background: #C3B4DE; }
+.doc-texto :is(td, th)[data-bg="f4"] { background: #A08CC7; }
+.doc-texto :is(td, th)[data-bg="f5"] { background: #7B64A8; }
+.doc-texto :is(td, th)[data-bg="g1"] { background: #F2F2F0; }
+.doc-texto :is(td, th)[data-bg="g2"] { background: #E0E0DD; }
+.doc-texto :is(td, th)[data-bg="g3"] { background: #C6C6C2; }
+.doc-texto :is(td, th)[data-bg="g4"] { background: #A5A5A0; }
+.doc-texto :is(td, th)[data-bg="g5"] { background: #7E7E79; }
+.barra-tamanho { accent-color: var(--destaque); height: 4px; }
+@media print { .doc-texto .ed-media[data-state="empty"] { display: none; } .doc-texto table { page-break-inside: auto; } .doc-texto tr { page-break-inside: avoid; } }
+
+/* ---------- Editor: resposta da I.A dentro do texto (lote G, item 4; a caixa "— resposta da IA" do zip) ---------- */
+.doc-texto .ia-caixa {
+  margin: 14px 0 22px; border-radius: 13px; overflow: hidden; font-family: var(--sf); user-select: text;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--doc-tinta) 4%, var(--doc-fundo)), color-mix(in srgb, var(--doc-tinta) 6%, var(--doc-fundo)));
+  border: 1px solid var(--doc-linha); box-shadow: 0 1px 2px rgb(30 30 40 / 0.04);
+}
+.doc-texto .ia-caixa, .doc-texto .ia-caixa * { caret-color: transparent; }
+.doc-texto .ia-caixa-topo { display: flex; align-items: center; gap: 9px; padding: 11px 15px 9px; border-bottom: 1px solid var(--doc-linha); }
+.doc-texto .ia-faisca { display: flex; flex: none; width: 26px; height: 26px; align-items: center; justify-content: center; border-radius: 8px; color: #fff; background: linear-gradient(135deg, #8b7cf0, #6d5fd6); }
+.doc-texto .ia-caixa-nome { flex: 1; line-height: 1.3; }
+.doc-texto .ia-acao { font-size: 13px; font-weight: 700; color: var(--doc-tinta); }
+.doc-texto .ia-selo { font-size: 10px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: #8079a8; }
+.doc-texto .ia-remover { display: flex; padding: 3px; border-radius: 6px; color: var(--doc-suave); cursor: pointer; }
+.doc-texto .ia-remover:hover { color: var(--doc-tinta); background: color-mix(in srgb, var(--doc-tinta) 6%, transparent); }
+.editor-charlie:not([data-modo="editar"]) .doc-texto .ia-remover { display: none; }
+.doc-texto .ia-trecho { margin: 11px 16px; padding-left: 9px; border-left: 2.5px solid #c8c2e8; font-size: 11.5px; font-style: italic; line-height: 1.5; color: var(--doc-suave); }
+.doc-texto .ia-corpo { padding: 0 16px 15px; font-size: 14px; line-height: 1.62; color: var(--doc-corpo); }
+.doc-texto .ia-corpo p + p { margin-top: 0.4em; }
+.doc-texto .ia-corpo .ia-exemplo { font-size: 10.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--doc-suave); }
+
+/* ---------- Editor: notas de rodapé (lote G, item 5; desenho nosso, nem o zip tinha) ---------- */
+.doc-texto sup.nr-ref { font-family: var(--sf); font-size: 0.6em; font-weight: 600; line-height: 0; vertical-align: 0.62em; font-variant-numeric: tabular-nums; caret-color: transparent; }
+.doc-texto sup.nr-ref a { color: var(--destaque); text-decoration: none; padding: 0 0.12em; border-radius: 3px; cursor: pointer; }
+.doc-texto sup.nr-ref a:hover { background: color-mix(in srgb, var(--destaque) 12%, transparent); }
+.doc-texto .rodape-notas { margin-top: 3.2em; font-size: 0.8em; line-height: 1.55; color: var(--doc-corpo); }
+.doc-texto .rodape-notas::before { content: ""; display: block; width: 5.5em; margin-bottom: 1em; border-top: 1px solid var(--doc-linha); }
+.doc-texto .rodape-notas ol { list-style: none; padding: 0; }
+.doc-texto .rodape-notas li { display: flex; align-items: baseline; gap: 0.55em; border-radius: 6px; }
+.doc-texto .rodape-notas li + li { margin-top: 0.45em; }
+.doc-texto .rodape-notas li::before { content: attr(data-n); min-width: 1.1em; font-family: var(--sf); font-size: 0.82em; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--destaque); }
+.doc-texto .nr-texto { flex: 0 1 auto; min-width: 0; outline: none; caret-color: var(--destaque); }
+.doc-texto .nr-texto:empty::before { content: "Escreva a nota…"; color: var(--doc-suave); }
+.doc-texto .nr-volta { font-family: var(--sf); font-size: 0.85em; color: var(--doc-suave); text-decoration: none; padding: 0 0.2em; border-radius: 4px; }
+.doc-texto .nr-volta:hover { color: var(--destaque); background: color-mix(in srgb, var(--destaque) 10%, transparent); }
+.editor-charlie:not([data-modo="editar"]) .doc-texto .nr-texto:empty::before { content: none; }
+@media print { .doc-texto .nr-volta { display: none; } }
+
+/* ---------- Quebra de página do PDF importado (lote G, item 4) ----------
+   O zip marca onde cada página do PDF começa (`.ed-pagebreak`, não editável): um fio, e aqui o número da página. */
+.doc-texto .ed-pagebreak {
+  position: relative;
+  margin: 2.2em 0 1.6em;
+  text-align: center;
+  user-select: none;
+  height: 1em;
+}
+.doc-texto .ed-pagebreak::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  border-top: 1px solid var(--doc-linha);
+}
+.doc-texto .ed-pagebreak::after {
+  content: "p. " attr(data-page);
+  position: relative;
+  padding: 0 0.7em;
+  background: var(--doc-fundo);
+  font-family: var(--sf);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  color: var(--doc-suave);
+}
+.doc-texto > p > img { max-width: 100%; height: auto; border-radius: 6px; }
+
+/* ---------- Leitor "PDF fiel" (lote G, item 4) ----------
+   A página do PDF como imagem, com o marca-texto por cima (multiply, como o zip) e a seleção em curso. As notas da
+   margem reaproveitam as formas do editor (.nota-cartao, .nota-lombada); as variáveis --doc-* vêm do cartão. */
+.leitor-pdf { --doc-fundo: var(--card); --doc-tinta: var(--foreground); --doc-corpo: var(--ink-body); --doc-suave: var(--muted-foreground); --doc-linha: var(--linha-sutil); }
+.pdf-pagina { box-shadow: 0 2px 5px rgb(0 0 0 / 0.07), 0 12px 34px rgb(0 0 0 / 0.1); }
+.pdf-marca { position: absolute; border-radius: 2.5px; pointer-events: none; z-index: 1; mix-blend-mode: multiply; opacity: 0.62; }
+.pdf-selecao { position: absolute; border-radius: 2px; pointer-events: none; z-index: 2; background: color-mix(in srgb, var(--destaque) 26%, transparent); }
+.nota-cartao[data-forma="tab"] .nota-cartao-in { border-radius: 4px 10px 10px 4px; border-left: 3px solid var(--aba, currentColor); }
+.pdf-nota-corpo > :first-child { margin-top: 0; }
+.pdf-nota-corpo ul { list-style: disc; padding-left: 1.3em; }
+.pdf-nota-corpo ol { list-style: decimal; padding-left: 1.3em; }
+.pdf-nota-corpo img { max-width: 100%; border-radius: 6px; margin: 0.5em 0; }
+
+/* ---------- Clube: a chamada em grupo (simulada) ---------- */
+@keyframes chamada-respira { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-1.2%) scale(1.012); } }
+.quadro-respira { animation: chamada-respira 5.5s ease-in-out infinite; transform-origin: 50% 100%; }
+.eq-falando i { display: block; width: 3px; height: 30%; border-radius: 2px; opacity: 0.55; }
+.eq-falando.ativo i { opacity: 1; animation: chamada-eq 0.9s ease-in-out infinite; }
+.eq-falando.ativo i:nth-child(2) { animation-delay: -0.3s; }
+.eq-falando.ativo i:nth-child(3) { animation-delay: -0.6s; }
+@keyframes chamada-eq { 0%, 100% { height: 30%; } 50% { height: 100%; } }
+@keyframes chamada-reacao { 0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); } 100% { opacity: 0; transform: translate(-50%, -110px) scale(1); } }
+.reacao-sobe { animation: chamada-reacao 2.6s var(--ease-out, ease-out) forwards; transform: translateX(-50%); }
+@keyframes chamada-mao { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-14deg); } 75% { transform: rotate(10deg); } }
+.mao-levantada { animation: chamada-mao 1.4s ease-in-out 2; }
+@media (prefers-reduced-motion: reduce) {
+  .quadro-respira, .eq-falando.ativo i, .mao-levantada { animation: none; }
+  .eq-falando.ativo i { height: 100%; }
+  .reacao-sobe { animation: chamada-reacao-calma 2.6s linear forwards; }
+}
+@keyframes chamada-reacao-calma { 0%, 80% { opacity: 1; transform: translateX(-50%); } 100% { opacity: 0; transform: translateX(-50%); } }
+
+/* ---------- Caderno de vídeo: comentários (lote G, item 6) ----------
+   Uma família só (a sem serifa), hierarquia por tamanho e peso, como a Anotação do editor. O carimbo colado
+   (.vidmark) leva o tom da anotação de origem como um ponto antes do minuto, em cápsula cinza (o jeito das listas da
+   Apple; no zip era a lavagem do tom). */
+.vid-com > :first-child { margin-top: 0; }
+.vid-com > :last-child { margin-bottom: 0; }
+.vid-com h1, .vid-com h2, .vid-com h3 { line-height: 1.3; margin: 14px 0 6px; color: var(--foreground); }
+.vid-com h1 { font-size: 1.42em; font-weight: 680; }
+.vid-com h2 { font-size: 1.24em; font-weight: 650; }
+.vid-com h3 { font-size: 1.1em; font-weight: 640; }
+.vid-com p { margin: 0 0 8px; }
+.vid-com p.c1 { font-size: 1.16em; line-height: 1.55; }
+.vid-com p.c2 { font-size: 1.07em; line-height: 1.6; }
+.vid-com ul, .vid-com ol { margin: 0 0 8px; padding-left: 22px; }
+.vid-com ul { list-style: disc; }
+.vid-com ol { list-style: decimal; }
+.vid-com a { color: var(--destaque); text-decoration: underline; text-underline-offset: 2px; }
+.vid-com img { display: block; max-width: min(100%, 34rem); height: auto; border-radius: 12px; margin: 6px 0; box-shadow: 0 0 0 1px color-mix(in srgb, var(--foreground) 8%, transparent); }
+.vid-com .ed-media { margin: 0.6em 0; max-width: 34rem; }
+.vid-escrita[data-vazio]::before { content: attr(data-vazio); color: var(--muted-foreground); pointer-events: none; position: absolute; }
+.vidmark {
+  --vm: #3d77c7; --vm-tinta: #2b5893;
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; vertical-align: baseline;
+  font-family: var(--sf); font-size: 0.8em; font-weight: 550; font-variant-numeric: tabular-nums;
+  color: var(--muted-foreground); background: var(--controle-sec);
+  border-radius: 999px; padding: 1px 8px 1px 7px; margin: 0 4px 0 0;
+  transition: background-color var(--dur-rapida) var(--ease-out), color var(--dur-rapida) var(--ease-out);
+}
+/* a cor da anotação de origem vira o ponto (as tags do Finder), o minuto fica cinza: o jeito da Apple (pedido da direção) */
+.vidmark::before { content: ""; width: 7px; height: 7px; border-radius: 999px; background: var(--vm); flex: none; }
+.vidmark:hover { background: var(--controle-sec-hover); color: var(--foreground); }
+.vidmark:active { background: var(--item-ativo); }
+.vidmark:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+.vidmark[data-cor="verde"] { --vm: #3f9a56; --vm-tinta: #2c6e3d; }
+.vidmark[data-cor="azul"] { --vm: #3d77c7; --vm-tinta: #2b5893; }
+.vidmark[data-cor="amarelo"] { --vm: #d4a514; --vm-tinta: #7f6208; }
+.vidmark[data-cor="rosa"] { --vm: #c0507f; --vm-tinta: #8e3159; }
+.vidmark[data-cor="roxo"] { --vm: #7a5bc9; --vm-tinta: #563c9c; }
+.vidmark[data-cor="laranja"] { --vm: #d1801f; --vm-tinta: #8a5210; }
+.dark .vidmark { --vm-tinta: color-mix(in srgb, var(--vm) 55%, white); }
+/* o eco: o clique no carimbo tem consequência fora da tela (o vídeo pula) */
+.vidfoi { animation: vidfoi 0.56s cubic-bezier(0.2, 0.8, 0.3, 1); }
+@keyframes vidfoi { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--vm) 55%, transparent); } 100% { box-shadow: 0 0 0 14px transparent; } }
+.vidnova { animation: vidnova 0.18s cubic-bezier(0.2, 0.8, 0.3, 1); transform-origin: left center; }
+@keyframes vidnova { from { opacity: 0; transform: scaleX(0.7); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .vidfoi, .vidnova { animation: none; } }
+
+/* ---------- Clube de estudos em bento (T-024, pedidos 121, 122 e 126) ----------
+   Sem papel por baixo: os blocos (Bloco.tsx) ficam direto sobre o fundo vivo da casca, com os materiais que o app já
+   tem (painel-vidro para o que orienta, superficie-casa para o que se lê, vidro leve na cabeça). A "Sala de leitura"
+   (do Gather, só a vista): uma planta de cima,
+   o piso de tábuas claras em linhas finas, as mesas como tampos de madeira clara na cor do papel, as cadeiras como
+   assentos tracejados quando livres. */
+.clube-casca .bloco-clube.painel-vidro, .clube-gaveta .bloco-clube.painel-vidro { background: var(--glass-lente), color-mix(in srgb, var(--card) 58%, transparent); }
+.clube-casca[data-clube-tela-cheia="true"] {
+  position: fixed;
+  inset: 0;
+  z-index: 45;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  padding: 16px;
+  overflow: hidden;
+  background: var(--background);
+}
+/* A barra fixa do Charlie usa z-50; retire-a enquanto o clube ocupa a tela.
+   A gaveta de salas e a folha de membros continuam acima, também em z-50. */
+.ui-casa:has(.clube-casca[data-clube-tela-cheia="true"]) aside[data-rail-estado] {
+  display: none;
+}
+@media (min-width: 64rem) {
+  .clube-casca[data-clube-tela-cheia="true"] { padding: 24px; }
+}
+@media (min-width: 64rem) and (max-width: 89.999rem) {
+  .clube-casca[data-clube-tela-cheia="true"] .material-mesa {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .clube-casca[data-clube-tela-cheia="true"] .material-mesa [data-conversa-material] {
+    border-left: 0;
+    border-top: 1px solid var(--linha-sutil);
+    padding-left: 0;
+    padding-top: 24px;
+  }
+}
+@media (min-width: 90rem) {
+  .clube-casca[data-clube-tela-cheia="true"] [data-rolagem-canal] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(400px, 440px);
+    gap: 24px;
+    overflow: hidden;
+  }
+  .clube-casca[data-clube-tela-cheia="true"] [data-rolagem-canal] > [data-bloco="sala"] {
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .clube-casca[data-clube-tela-cheia="true"] [data-rolagem-canal] > [data-bloco="comentarios"] {
+    min-height: 0;
+    height: 100%;
+  }
+  .clube-casca[data-clube-tela-cheia="true"] .material-mesa {
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 400px);
+    gap: 32px;
+    padding: 32px;
+  }
+}
+.clube-casca[data-clube-tela-cheia="true"] [data-comentarios-visiveis="false"] [data-bloco="comentarios"] {
+  display: none;
+}
+.clube-casca[data-clube-tela-cheia="true"] [data-rolagem-canal][data-comentarios-visiveis="false"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.planta-clube {
+  background:
+    repeating-linear-gradient(90deg, transparent 0 63px, color-mix(in oklab, var(--foreground) 5%, transparent) 63px 64px),
+    repeating-linear-gradient(0deg, transparent 0 15px, color-mix(in oklab, var(--foreground) 3%, transparent) 15px 16px),
+    color-mix(in oklab, var(--background) 70%, var(--card));
+  box-shadow: inset 0 0 0 1px var(--linha-sutil), inset 0 0 0 7px color-mix(in oklab, var(--background) 85%, var(--card)), inset 0 0 0 8px var(--linha-sutil);
+}
+.mesa-tampo {
+  background: linear-gradient(180deg, color-mix(in oklab, #c9a774 18%, var(--card)), color-mix(in oklab, #b38a55 22%, var(--card)));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(20 24 38 / 0.08), 0 14px 28px -16px rgb(60 40 10 / 0.45);
+}
+.mesa-tampo:hover { transform: translateY(-1px); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 1px 2px rgb(20 24 38 / 0.08), 0 18px 32px -16px rgb(60 40 10 / 0.5); }
+.mesa-tampo:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; }
+.dark .mesa-tampo { background: linear-gradient(180deg, color-mix(in oklab, #c9a774 14%, var(--card)), color-mix(in oklab, #8a6a40 18%, var(--card))); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06), 0 14px 28px -16px rgb(0 0 0 / 0.8); }
+.mesa-ao-vivo { box-shadow: 0 0 0 2px #d4402f, 0 0 26px -8px #d4402f, inset 0 1px 0 rgb(255 255 255 / 0.45); }
+.cadeira-vazia { border: 1.5px dashed color-mix(in oklab, var(--foreground) 22%, transparent); background: color-mix(in oklab, var(--card) 70%, transparent); }
+.mesa-mini { background: linear-gradient(180deg, color-mix(in oklab, #c9a774 20%, var(--card)), color-mix(in oklab, #b38a55 24%, var(--card))); }
+@media (prefers-reduced-motion: reduce) { .mesa-tampo, .mesa-tampo:hover { transform: none; transition: none; } }
+/* O que o Radix leva por portal (a gaveta, a folha dos membros, o cartão de cada pessoa, o menu do clube) fica fora do
+   .ui-casa e não ganha o reset mínimo dele: com o clube aberto, o mesmo reset vale para esses portais. Na camada base,
+   para os utilitários continuarem mandando. */
+@layer base {
+  :root:has([data-clube-casca]) body > :is([data-slot], [data-radix-popper-content-wrapper]) :where(h1, h2, h3, h4, p, ul, ol, figure) { margin: 0; }
+  :root:has([data-clube-casca]) body > :is([data-slot], [data-radix-popper-content-wrapper]) :where(ul, ol) { list-style: none; padding: 0; }
+  :root:has([data-clube-casca]) body > :is([data-slot], [data-radix-popper-content-wrapper]) :where(button, input, textarea, select) { margin: 0; padding: 0; background: transparent; font: inherit; color: inherit; }
+  :root:has([data-clube-casca]) body > :is([data-slot], [data-radix-popper-content-wrapper]) :where(img, svg, video) { display: block; max-width: 100%; }
+}
+/* O nome de cada pessoa na cor dela no clube (membros e conversa): a tinta no claro; no escuro, a cor viva clareada
+   (a tinta some no fundo da noite). Vale também nos portais (a folha dos membros), que ficam fora do .ui-casa. */
+.nome-na-cor { color: var(--np-tinta); }
+:root:has(.ui-casa.dark) .nome-na-cor { color: color-mix(in srgb, var(--np-ponto) 58%, white); }
+
+/* ---------- As bibliotecas em bento (T-024, §136 item 2, §145; BlocoBento.tsx) ----------
+   O vidro translúcido do clube (mais do fundo vivo à vista que o painel-vidro padrão) nos blocos das bibliotecas. */
+.bib-bento .bloco-bib.painel-vidro { background: var(--glass-lente), color-mix(in srgb, var(--card) 58%, transparent); }
+.bib-bento .bloco-bib { scroll-margin-top: calc(var(--topo-h, 72px) + 16px); }
+
+/* Biblioteca de pensamentos: índice leve e capas grandes no Continuar (§169). */
+.bib-indice { display: flex; align-items: center; gap: 18px; min-width: 0; padding: 0 8px; }
+.bib-indice-titulo { flex: none; font-size: 13px; font-weight: 600; white-space: nowrap; color: var(--foreground); }
+.bib-indice-trilho { display: flex; align-items: center; gap: 20px; min-width: 0; overflow-x: auto; scrollbar-width: none; list-style: none; margin: 0; padding: 2px 0; }
+.bib-indice-trilho::-webkit-scrollbar, .bib-continuar-trilho::-webkit-scrollbar { display: none; }
+.bib-indice-trilho li { flex: none; }
+.bib-indice-link { display: inline-flex; align-items: baseline; gap: 6px; min-height: 36px; padding: 7px 0; white-space: nowrap; font-size: 13px; color: var(--muted-foreground); transition: color var(--dur-rapida) var(--ease-out); }
+.bib-indice-link:hover, .bib-indice-link:focus-visible { color: var(--foreground); text-decoration: underline; text-underline-offset: 4px; }
+.bib-indice-link .num { font-size: 11px; }
+.bib-continuar-trilho { display: flex; gap: 16px; min-width: 0; overflow-x: auto; overscroll-behavior-inline: contain; scroll-snap-type: x mandatory; scrollbar-width: none; list-style: none; margin: 0; padding: 0 0 2px; }
+.bib-continuar-item { flex: 0 0 clamp(260px, 31%, 340px); min-width: 0; scroll-snap-align: start; }
+/* §379: o Continuar na régua do card do Figma (k = 0,625): capa com raio 32 × k, título na serifa 32 × k a 32 × k da capa */
+.bib-continuar-link { --k: 0.625; --u: calc(var(--k) * 1px); --j-tinta: 21 20 20; display: flex; flex-direction: column; gap: calc(16 * var(--u)); height: 100%; color: var(--foreground); }
+.bib-continuar-link:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; border-radius: 12px; }
+.bib-continuar-capa { display: block; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: calc(32 * var(--u)); background: var(--muted); }
+.bib-continuar-titulo { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.5em; margin-top: calc(16 * var(--u)); }
+.bib-continuar-progresso { display: flex; align-items: center; gap: 12px; margin-top: auto; padding-top: 4px; }
+@media (max-width: 699px) {
+  .bib-indice { display: block; padding: 0; }
+  .bib-indice-titulo { display: block; margin-bottom: 5px; padding-inline: 4px; }
+  .bib-indice-trilho { gap: 16px; }
+  .bib-continuar-item { flex-basis: min(78vw, calc(100% - 24px)); }
+}
+
+/* a capa de topo da Biblioteca de pensamentos (§148): 2:1 no celular, 3:1 a partir do tablet, sem passar de 300 px */
+.bib-capa-topo { aspect-ratio: 2 / 1; }
+@media (min-width: 48rem) { .bib-capa-topo { aspect-ratio: 3 / 1; max-height: 300px; } }
+
+/* ---------- Os cartões da Biblioteca de pensamentos com respiro (§148) ----------
+   Menos por linha e maiores: quantos couberem com no mínimo 17rem (no bloco largo do computador, três; no médio e no
+   bloco de meia largura, um ou dois; no celular, um), e cada pensamento num papel próprio sobre o vidro do bloco. */
+@media (min-width: 40rem) { .bib-cartoes { grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); } }
+/* §379: o papel, a capa, o título e o rodapé saem do card do Figma (.card-j em ui-casa.css); aqui só o que é da Biblioteca */
+.bib-cartao-menu { top: calc(28 * var(--u)); right: calc(28 * var(--u)); }
+.bib-cartao .card-j-corpo > * + * { margin-top: calc(12 * var(--u)); }
+.bib-cartao .card-j-corpo > .bib-cartao-meta { margin-top: auto; padding-top: calc(32 * var(--u)); }
+.bib-cartao-desc { font-size: 14px; line-height: 1.6; color: var(--muted-foreground); text-wrap: pretty; }
+
+/* ---------- Celular com toque (T-040, A1-a/A2-a/A3-a): a barra presa ao teclado e os sheets ----------
+   `--vv-fundo` e `data-teclado` vêm de seguirTeclado() (editor/toque.tsx), que lê o visualViewport: o teclado anima, a
+   barra só acompanha (E5-a). Nada disto existe a partir de 768 px. */
+.barra-toque {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: var(--vv-fundo, 0px);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px max(4px, env(safe-area-inset-bottom));
+  background: var(--background);
+  color: var(--foreground);
+  box-shadow: inset 0 1px 0 var(--linha-sutil);
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.editor-charlie[data-teclado] .barra-toque { padding-bottom: 4px; }
+.barra-toque[data-escondida] { visibility: hidden; }
+/* 320 px: sete alvos (7 × 40 + vãos) cabem; o refazer fica no "Mais". A regra mora aqui porque .botao-toque (sem camada)
+   venceria o utilitário hidden. */
+@media (max-width: 22.49rem) { .barra-toque [data-refazer] { display: none; } }
+.barra-toque-fio { flex: none; width: 1px; height: 22px; margin: 0 2px; background: var(--linha-sutil); }
+.botao-toque {
+  flex: 1 1 0;
+  min-width: 2.5rem;
+  height: 2.75rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  color: var(--ink-body);
+  transition: background-color var(--dur-rapida) var(--ease-out), color var(--dur-rapida) var(--ease-out);
+}
+.botao-toque:disabled { opacity: 0.4; }
+.botao-toque-on { background: var(--item-ativo); color: var(--foreground); }
+.sheet-toque { -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+/* Com toque, as amostras do marca-texto crescem para o dedo (18 → 24 px); o desenho é o mesmo. */
+@media (hover: none) and (pointer: coarse) {
+  .marca-amostra { width: 24px; height: 24px; }
+  .marca-amostra:hover { transform: none; }
+}
+
+/* Esqueleto do editor (T-040, performance item 6): barras cinzas que pulsam; paradas em movimento reduzido. */
+.esqueleto-linha { display: block; border-radius: 8px; background: color-mix(in srgb, var(--doc-tinta) 7%, transparent); animation: charlie-esqueleto 1.4s ease-in-out infinite; }
+@keyframes charlie-esqueleto { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto-linha { animation: none; } }
+html[data-movimento="reduzido"] .esqueleto-linha { animation: none; }

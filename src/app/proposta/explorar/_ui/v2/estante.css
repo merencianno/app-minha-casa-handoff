@@ -1,0 +1,70 @@
+/* Aulas v2, "A estante que abre" (T-024, #23, pedido 116; pecas/aulas/secoes/01-catalogo/camadas.md).
+   Cores e tempos pelos tokens da casa. Nada aqui é dourado. */
+
+/* Grade das capas: os vãos viram variáveis, porque o entalhe e o indicador da gaveta calculam a coluna com eles. */
+.est-grade { --gx: 0.75rem; --gy: 1.5rem; column-gap: var(--gx); row-gap: var(--gy); }
+@media (min-width: 40rem) { .est-grade { --gx: 1rem; } }
+@media (min-width: 64rem) { .est-grade { --gx: 1.25rem; --gy: 1.75rem; } }
+
+/* Capa: a aberta sobe um degrau (mola), as outras da mesma prateleira escurecem. Sem anel e sem borda. */
+.est-capa > img { transition: transform 600ms var(--ease-out); }
+.est-capa { transition: transform var(--dur-base) var(--ease-mola), filter var(--dur-painel) var(--ease-out); }
+.est-item[data-aberta] .est-capa { transform: translateY(-6px); }
+.est-item[data-apagada] .est-capa { filter: brightness(0.55); }
+.est-item[data-apagada] .est-alvo:hover .est-capa { filter: brightness(0.8); }
+.est-alvo:hover .est-capa > img { transform: scale(1.03); }
+.est-item:not([data-aberta]) .est-alvo:hover .est-capa { transform: translateY(-2px); }
+.est-play { opacity: 0; transition: opacity var(--dur-base) var(--ease-out); }
+.est-alvo:is(:hover, :focus-visible) .est-play { opacity: 1; }
+
+/* Gaveta: irmã da linha de capas; sobe colada nos rótulos da linha (o vão da grade vira a faixa do indicador). */
+.est-gaveta { margin-top: calc(var(--gy) * -1 + 0.5rem); }
+/* coluna da capa aberta: começo (indicador) e centro (entalhe) */
+.est-gaveta { --passo: calc((100% + var(--gx)) / var(--cols)); }
+.est-indicador {
+  position: absolute; top: 0; height: 3px; width: 32px; border-radius: 999px; background: var(--primary);
+  left: calc(var(--passo) * var(--c));
+  transition: left var(--dur-painel) var(--ease-out);
+  transform-origin: left center;
+  animation: est-indicador var(--dur-painel) var(--ease-out) both;
+}
+.est-entalhe {
+  position: absolute; bottom: -1px; width: 0; height: 0;
+  border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 8px solid var(--card);
+  left: calc(var(--passo) * (var(--c) + 0.5) - var(--gx) / 2 - 8px);
+  transition: left var(--dur-painel) var(--ease-out);
+  animation: est-aparece var(--dur-painel) var(--ease-out) both;
+}
+.est-corpo { display: grid; grid-template-rows: 1fr; animation: est-abre var(--dur-painel) var(--ease-out) both; }
+.est-gaveta[data-fase="fechando"] { pointer-events: none; }
+.est-gaveta[data-fase="fechando"] .est-corpo { animation: est-fecha var(--dur-painel) var(--ease-out) both; }
+.est-gaveta[data-fase="fechando"] :is(.est-indicador, .est-entalhe) { animation: est-some 160ms var(--ease-out) both; }
+
+/* Trocar de capa na mesma linha: o conteúdo troca com fade, sem fechar. */
+.est-troca { animation: est-aparece 160ms var(--ease-out) both; }
+
+/* Lista: colunas lidas de cima para baixo; a partir de 640, quatro linhas à vista e rolagem própria. */
+.est-lista {
+  grid-auto-flow: column;
+  grid-template-columns: repeat(var(--colunas), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--linhas), 3.5rem);
+  margin-inline: -0.5rem;
+}
+@media (min-width: 40rem) {
+  .est-lista { max-height: calc(3.5rem * 4); overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.16) transparent; }
+  .est-lista > li { scroll-snap-align: start; }
+}
+.est-linha { animation: est-linha var(--dur-entrada) var(--ease-out) both; }
+
+@keyframes est-abre { from { grid-template-rows: 0fr; } to { grid-template-rows: 1fr; } }
+@keyframes est-fecha { from { grid-template-rows: 1fr; opacity: 1; } to { grid-template-rows: 0fr; opacity: 0.4; } }
+@keyframes est-indicador { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes est-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes est-some { from { opacity: 1; } to { opacity: 0; } }
+@keyframes est-linha { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .est-capa, .est-capa > img, .est-indicador, .est-entalhe { transition: none; }
+  .est-item[data-aberta] .est-capa, .est-item:not([data-aberta]) .est-alvo:hover .est-capa, .est-alvo:hover .est-capa > img { transform: none; }
+  .est-corpo, .est-indicador, .est-entalhe, .est-troca, .est-linha { animation: none; }
+}

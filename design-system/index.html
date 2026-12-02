@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Design System · Minha Casa</title>
+<meta name="description" content="Tokens, temas e componentes do app Minha Casa: a Casa, o Charlie e o Fórum, tirados do código do protótipo.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  @font-face { font-family: "Sentient"; src: url("assets/fontes/Sentient-Variable.woff2") format("woff2"); font-weight: 200 700; font-display: swap; }
+  @font-face { font-family: "Instrument Sans Casa"; src: url("assets/fontes/InstrumentSans-Variable.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--background); color: var(--foreground);
+    font: 15px/1.6 var(--sf); letter-spacing: 0.003em; font-synthesis: none;
+    transition: background-color var(--dur-painel) var(--ease-out), color var(--dur-painel) var(--ease-out);
+  }
+  a { color: inherit; }
+  img { display: block; max-width: 100%; }
+  .wrap { max-width: 72rem; margin: 0 auto; padding: 0 16px; }
+  @media (min-width: 40rem) { .wrap { padding: 0 32px; } }
+
+  /* Topo do documento */
+  .topo { position: sticky; top: 0; z-index: 10; background: var(--glass-bg-espesso); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); border-bottom: 1px solid var(--linha-sutil); }
+  .topo .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-height: 60px; padding-top: 8px; padding-bottom: 8px; }
+  .topo strong { font-family: var(--display); font-weight: 500; font-size: 1.0625rem; letter-spacing: -0.01em; margin-right: auto; }
+  .temas { display: flex; flex-wrap: wrap; gap: 6px; }
+  .temas button { min-height: 36px; padding: 0 12px; border-radius: var(--r-pilula); border: 1px solid var(--border); background: var(--card); color: var(--foreground); font: 500 13px/1 var(--sf); cursor: pointer; transition: background-color var(--dur-rapida) var(--ease-out); }
+  .temas button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); border-color: transparent; }
+  .temas button:focus-visible, .btn:focus-visible, .chip:focus-visible, a:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* Tipografia do documento: ênfase pela letra, um destaque por bloco */
+  .enf { color: var(--destaque); font-weight: 650; }
+  .enf-serif { font-family: var(--display); font-weight: 500; color: var(--destaque); }
+  h1, h2, h3 { font-family: var(--display); letter-spacing: -0.02em; margin: 0; }
+  h1 { font-weight: 400; font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.08; }
+  h2 { font-weight: 500; font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; }
+  h3 { font-weight: 600; font-size: 1.125rem; letter-spacing: -0.01em; }
+  p { margin: 0; color: var(--ink-body); max-width: 68ch; }
+  .rotulo { font: 600 12px/1rem var(--sf); letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted-foreground); }
+  .pequeno { font-size: 13px; color: var(--muted-foreground); }
+  code, .mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12.5px; }
+
+  .abertura { padding: 56px 0 32px; display: grid; gap: 16px; }
+  .marcas-topo { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 12px; }
+  .marcas-topo .mt { display: grid; place-items: center; height: 88px; min-width: 180px; padding: 0 24px; border-radius: var(--r-painel-lg); }
+  .marcas-topo img { height: 32px; width: auto; }
+  .mt-casa { background: radial-gradient(60% 80% at 50% 50%, rgb(var(--tf-casa-brilho) / 0.42), transparent 80%), var(--tf-casa-fundo); }
+  .mt-charlie { background: radial-gradient(60% 80% at 50% 50%, rgb(var(--tf-charlie-brilho) / 0.42), transparent 80%), var(--tf-charlie-fundo); }
+  .mt-forum { background: radial-gradient(60% 80% at 50% 50%, rgb(var(--tf-forum-brilho) / 0.42), transparent 80%), var(--tf-forum-fundo); }
+
+  nav.indice { display: flex; flex-wrap: wrap; gap: 6px 14px; padding: 8px 0 24px; }
+  nav.indice a { font-size: 14px; color: var(--muted-foreground); text-decoration: none; padding: 6px 0; }
+  nav.indice a:hover { color: var(--foreground); }
+
+  section.bloco { padding: 48px 0; border-top: 1px solid var(--linha-sutil); display: grid; gap: 20px; }
+  .cabeca { display: grid; gap: 8px; }
+  .onde { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--muted-foreground); }
+  .onde a { color: var(--destaque); text-underline-offset: 3px; }
+
+  .grade { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+  .grade-2 { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .folha { background: var(--card); border-radius: var(--r-painel); box-shadow: var(--glass-realce), var(--sombra-descola); padding: 20px; display: grid; gap: 14px; align-content: start; min-width: 0; }
+
+  /* Cor */
+  .amostra { display: grid; gap: 6px; }
+  .amostra i { display: block; height: 56px; border-radius: var(--r-controle-lg); box-shadow: inset 0 0 0 1px var(--border); }
+  .amostra b { font-weight: 600; font-size: 13px; }
+  .amostra span { font-size: 12px; color: var(--muted-foreground); font-family: ui-monospace, Menlo, monospace; }
+
+  /* Tipo */
+  .escala { display: grid; gap: 14px; }
+  .escala > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding-bottom: 14px; border-bottom: 1px solid var(--linha-sutil); }
+  .t-display { font: 400 var(--t-display)/1.12 var(--display); letter-spacing: -0.02em; }
+  .t-titulo { font: 500 var(--t-titulo)/1.22 var(--display); letter-spacing: -0.02em; }
+  .t-subtitulo { font: 600 var(--t-subtitulo)/1.35 var(--display); letter-spacing: -0.01em; }
+  .t-card { font: 500 var(--t-card)/1.35 var(--sf); }
+  .t-corpo { font: 400 var(--t-corpo)/1.6 var(--sf); color: var(--ink-body); }
+  .t-leitura { font: 400 var(--t-leitura)/1.65 var(--display); color: var(--ink-body); max-width: 68ch; }
+  .t-legenda { font: 400 var(--t-legenda)/1.4 var(--sf); color: var(--muted-foreground); }
+  .t-rotulo { font: 600 var(--t-rotulo)/1rem var(--sf); color: var(--ink-body); }
+  @media (min-width: 64rem) {
+    .t-display { font-size: var(--t-display-lg); } .t-titulo { font-size: var(--t-titulo-lg); }
+    .t-subtitulo { font-size: var(--t-subtitulo-lg); } .t-leitura { font-size: var(--t-leitura-lg); }
+  }
+
+  /* Espaço, raio, sombra */
+  .regua { display: grid; gap: 8px; }
+  .regua div { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 12px; font-size: 13px; }
+  .regua i { display: block; height: 12px; background: var(--destaque); border-radius: 3px; }
+  .raios { display: flex; flex-wrap: wrap; gap: 14px; }
+  .raios div { width: 96px; height: 72px; background: var(--muted); display: grid; place-items: end start; padding: 8px; font-size: 12px; box-shadow: inset 0 0 0 1px var(--border); }
+  .sombras { display: flex; flex-wrap: wrap; gap: 18px; }
+  .sombras div { width: 150px; height: 96px; background: var(--card); border-radius: var(--r-painel); display: grid; place-items: end start; padding: 10px; font-size: 12px; }
+
+  /* Movimento */
+  .pista { position: relative; height: 44px; background: var(--muted); border-radius: var(--r-pilula); overflow: hidden; }
+  .pista i { position: absolute; top: 6px; left: 6px; width: 32px; height: 32px; border-radius: 50%; background: var(--primary); }
+  .pista.vai i { transform: translateX(calc(100cqw - 44px)); }
+  .pista { container-type: inline-size; }
+
+  /* ───── Componentes (réplicas fiéis das classes do app) ───── */
+  .linha { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  .estado { display: grid; gap: 6px; justify-items: start; }
+  .estado small { font-size: 11.5px; color: var(--muted-foreground); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; border-radius: var(--r-controle); border: 1px solid transparent; font: 500 14px/1 var(--sf); cursor: pointer; white-space: nowrap; transition: background-color var(--dur-rapida) var(--ease-out), transform var(--dur-base) var(--ease-mola), box-shadow var(--dur-rapida) var(--ease-out); }
+  .btn svg { width: 16px; height: 16px; }
+  .btn-primario { background: var(--primary); color: var(--primary-foreground); }
+  .btn-primario:hover, .btn-primario.is-hover { background: var(--primary-hover); }
+  .btn-secundario { background: var(--secondary); color: var(--foreground); }
+  .btn-secundario:hover, .btn-secundario.is-hover { background: var(--controle-sec-hover); }
+  .btn-contorno { background: var(--background); color: var(--foreground); border-color: var(--border); }
+  .btn-contorno:hover, .btn-contorno.is-hover { background: var(--muted); }
+  .btn-fantasma { background: transparent; color: var(--foreground); }
+  .btn-fantasma:hover, .btn-fantasma.is-hover { background: var(--muted); }
+  .btn-perigo { background: color-mix(in srgb, var(--destructive) 10%, transparent); color: var(--destructive); }
+  .btn-link { background: none; color: var(--primary); padding: 0 2px; text-underline-offset: 4px; }
+  .btn-link:hover { text-decoration: underline; }
+  .btn-ouro { color: #2a1446; font-weight: 600; background: linear-gradient(100deg, #8a6226 0%, #d9b56c 18%, #fff1c8 32%, #c99a4e 48%, #8a6226 62%, #e6c47e 80%, #a8793a 100%); background-size: 220% 100%; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 4px rgb(90 55 10 / 0.35), 0 10px 26px -12px rgb(201 163 91 / 0.7); transition: background-position 600ms var(--ease-out), transform var(--dur-rapida) var(--ease-out); }
+  .btn-ouro:hover { background-position: 100% 0; transform: translateY(-1px); }
+  .btn-app { height: 44px; min-width: 44px; padding: 0 20px; border-radius: var(--r-pilula); font-size: 15px; gap: 8px; }
+  .btn.is-foco { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); border-color: var(--ring); }
+  .btn:disabled, .btn.is-off { opacity: 0.5; pointer-events: none; }
+  .btn:active, .btn.is-press { transform: scale(0.97); }
+
+  /* Pílula das frentes (celular) */
+  .pilula { display: inline-flex; gap: 4px; padding: 6px; border-radius: var(--r-pilula); background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); box-shadow: var(--glass-realce), var(--glass-sombra); }
+  .pilula a { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: var(--r-pilula); text-decoration: none; font-weight: 500; font-size: 14px; color: var(--muted-foreground); transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out); }
+  .pilula a[aria-current] { background: var(--item-ativo); color: var(--foreground); }
+  .pilula img { width: 20px; height: 20px; }
+
+  /* Chips do subnav */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .chip { flex: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-pilula); border: 0; background: var(--controle-sec); color: var(--foreground); font: 500 14px/1 var(--sf); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+
+  /* Card do Figma (.card-j): pensamento do Charlie e post do Fórum */
+  .card-j { --k: 0.5; --u: calc(var(--k) * 1px); --j-tinta: 21 20 20; --j-verde: var(--apoio-icone);
+    border-radius: calc(36 * var(--u)); background: color-mix(in srgb, #fafafa 92%, transparent);
+    box-shadow: inset 0 0 0 1px #fff, 0 0 0 1px #fff, calc(13 * var(--u)) calc(23 * var(--u)) calc(59 * var(--u)) rgb(0 0 0 / 0.05), calc(53 * var(--u)) calc(93 * var(--u)) calc(107 * var(--u)) rgb(0 0 0 / 0.05);
+    max-width: 404px; transition: transform var(--dur-base) cubic-bezier(0.2064, 0.8963, 0.43, 1); }
+  .card-j:hover { transform: translateY(-1px); }
+  [data-tema$="noite"] .card-j { --j-tinta: 245 242 236; --j-verde: #4ade80; background: color-mix(in srgb, var(--card) 92%, transparent); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.06), 0 12px 30px rgb(0 0 0 / 0.35); }
+  .card-j-capa { margin: calc(20 * var(--u)) calc(20 * var(--u)) 0; border-radius: calc(32 * var(--u)); overflow: hidden; aspect-ratio: 768 / 388; background: var(--muted); }
+  .card-j-capa img { width: 100%; height: 100%; object-fit: cover; }
+  .card-j-corpo { padding: calc(32 * var(--u)) calc(36 * var(--u)) calc(36 * var(--u)); }
+  .card-j-titulo { font: 500 calc(32 * var(--u) * 1.25)/1.25 var(--display); letter-spacing: -0.03em; color: rgb(var(--j-tinta)); margin: 0; }
+  .card-j-rodape { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 14px; font: 700 13px/1.3 var(--sf); color: rgb(var(--j-tinta) / 0.42); font-variant-numeric: tabular-nums; }
+  .card-j-rodape span { display: inline-flex; align-items: center; gap: 6px; }
+  .card-j-rodape svg { width: 16px; height: 16px; color: rgb(var(--j-tinta) / 0.82); }
+  .card-j-rodape .apoio { color: rgb(var(--j-tinta) / 0.64); }
+  .card-j-rodape .apoio svg { color: var(--j-verde); }
+
+  /* Campo de resposta (.campo-j) */
+  .campo { display: flex; align-items: flex-end; gap: 10px; max-width: 460px; }
+  .campo .av { flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px rgb(0 0 0 / 0.12); }
+  .campo .pil { flex: 1; display: flex; align-items: center; min-height: 40px; border-radius: 20px; box-shadow: inset 0 0 0 1px var(--input); padding: 0 6px 0 14px; transition: box-shadow 160ms var(--ease-out); }
+  .campo .pil:focus-within { box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in srgb, var(--ring) 15%, transparent); }
+  .campo input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--foreground); font: 16px/1.45 var(--sf); }
+  .campo input::placeholder { font-weight: 600; letter-spacing: -0.02em; color: var(--muted-foreground); }
+  .campo .gif { font: 500 11px/1 var(--sf); padding: 5px 8px; border-radius: 12px; background: var(--controle-sec); color: var(--muted-foreground); }
+
+  /* Lista de opções (cartão de vidro, item de 52–56 px) */
+  .lista { border-radius: var(--r-painel-lg); background: var(--card); box-shadow: var(--glass-realce), var(--sombra-descola); overflow: hidden; max-width: 420px; }
+  .lista label, .lista a { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 16px; border-top: 1px solid var(--linha-sutil); text-decoration: none; cursor: pointer; }
+  .lista > :first-child { border-top: 0; }
+  .lista svg { width: 20px; height: 20px; color: var(--muted-foreground); flex: none; }
+  .lista span { flex: 1; font-weight: 500; }
+  .lista label:hover, .lista a:hover { background: var(--item-hover); }
+  .toggle { appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--input); position: relative; cursor: pointer; transition: background-color var(--dur-base) var(--ease-out); flex: none; margin: 0; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform var(--dur-base) var(--ease-mola); }
+  .toggle:checked { background: var(--primary); }
+  .toggle:checked::after { transform: translateX(18px); }
+  .toggle:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+  /* Pílula de confirmação ("Salvo") */
+  .salvo { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--r-pilula); background: #15803d; color: #fff; font: 600 14px/1 var(--sf); box-shadow: 0 10px 24px -12px rgb(21 128 61 / 0.6); }
+  .salvo svg { width: 16px; height: 16px; }
+  .salvo.anima { animation: selo var(--dur-selo) var(--ease-out) both; }
+  @keyframes selo { 0% { opacity: 0; transform: translateY(6px) scale(0.96); } 15%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); } }
+
+  /* Superfícies */
+  .sup { border-radius: var(--r-painel); padding: 18px; min-height: 120px; display: grid; align-content: end; gap: 4px; font-size: 13px; }
+  .sup-conteudo { background: var(--card); box-shadow: var(--glass-realce), var(--sombra-descola); }
+  .sup-vidro { background: var(--glass-bg); -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)); box-shadow: var(--glass-realce), var(--glass-sombra); }
+  .fundo-vidro { position: relative; border-radius: var(--r-painel-lg); padding: 20px; background: radial-gradient(40% 60% at 20% 30%, color-mix(in srgb, var(--primary) 55%, transparent), transparent 70%), radial-gradient(40% 60% at 80% 70%, color-mix(in srgb, var(--destaque) 50%, transparent), transparent 70%), var(--muted); display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+
+  /* Ícone vivo */
+  .vivo { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: var(--r-controle-lg); background: var(--controle-sec); border: 0; color: var(--foreground); font: 500 14px/1 var(--sf); cursor: pointer; }
+  .vivo svg { width: 18px; height: 18px; transition: transform var(--dur-base) var(--ease-out); }
+  .vivo:hover [data-anim="deslocar"], .vivo:focus-visible [data-anim="deslocar"] { transform: translateX(2px); }
+  .vivo:hover [data-anim="girar"], .vivo:focus-visible [data-anim="girar"] { transform: rotate(60deg); transition-duration: var(--dur-painel); }
+  .vivo:hover [data-anim="pulsar"], .vivo:focus-visible [data-anim="pulsar"] { animation: pulsar 520ms var(--ease-mola); }
+  .vivo:hover [data-anim="balancar"], .vivo:focus-visible [data-anim="balancar"] { animation: balancar 520ms var(--ease-out); transform-origin: 50% 10%; }
+  @keyframes pulsar { 45% { transform: scale(1.12); } }
+  @keyframes balancar { 25% { transform: rotate(12deg); } 50% { transform: rotate(-10deg); } 75% { transform: rotate(5deg); } }
+
+  /* Abertura de app */
+  .abre { display: grid; place-items: center; height: 160px; border-radius: var(--r-painel-lg); overflow: hidden; }
+  .abre img { height: 34px; width: auto; opacity: 0; transform: scale(0.96); }
+  .abre.toca img { animation: logo 900ms var(--tf-ease) both; }
+  @keyframes logo { 0% { opacity: 0; transform: scale(0.96); } 40%, 75% { opacity: 1; transform: none; } 100% { opacity: 1; } }
+
+  .regras { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; counter-reset: r; }
+  .regras li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; color: var(--ink-body); }
+  .regras li::before { counter-increment: r; content: counter(r, decimal-leading-zero); font: 600 12px/1.9 var(--sf); color: var(--muted-foreground); }
+
+  footer { padding: 40px 0 64px; border-top: 1px solid var(--linha-sutil); }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }
+</style>
+</head>
+<body data-tema="papel">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-polegar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></symbol>
+  <symbol id="i-balao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></symbol>
+  <symbol id="i-marcador" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-engrenagem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-sino" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+  <symbol id="i-clipe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></symbol>
+</svg>
+
+<header class="topo">
+  <div class="wrap">
+    <strong>Minha Casa · Design System</strong>
+    <div class="temas" role="group" aria-label="Tema">
+      <button type="button" data-t="papel" aria-pressed="true">Papel</button>
+      <button type="button" data-t="casa-noite" aria-pressed="false">Casa · noite</button>
+      <button type="button" data-t="charlie-dia" aria-pressed="false">Charlie · dia</button>
+      <button type="button" data-t="charlie-noite" aria-pressed="false">Charlie · noite</button>
+      <button type="button" data-t="forum-dia" aria-pressed="false">Fórum · dia</button>
+      <button type="button" data-t="forum-noite" aria-pressed="false">Fórum · noite</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="abertura">
+    <span class="rotulo">v0.1 · protótipo · em alinhamento</span>
+    <h1>Uma casa, três apps, <span class="enf-serif">uma linguagem só</span>.</h1>
+    <p>Tokens, temas e componentes da Casa, do Charlie e do Fórum, tirados do código do protótipo e da direção visual adotada. Nada aqui é estética nova:⁠‌‌​‌​‌​‌​​​​‌‌‌‌​​‌‌‌​​​⁠ cada valor existe no app. Troque o tema no topo para ver <span class="enf">a mesma peça mudar de casa</span>.</p>
+    <div class="marcas-topo" aria-label="As três marcas">
+      <div class="mt mt-casa"><img src="assets/marcas/casa-medalhao-horizontal.svg" alt="A Minha Casa"></div>
+      <div class="mt mt-charlie"><img src="assets/marcas/charlie-horizontal-claro-no-escuro.svg" alt="Charlie"></div>
+      <div class="mt mt-forum"><img src="assets/marcas/forum-horizontal-gelo-no-escuro.svg" alt="Fórum"></div>
+    </div>
+  </div>
+
+  <nav class="indice" aria-label="Seções">
+    <a href="#principios">Princípios</a><a href="#cor">Cor</a><a href="#tipo">Tipografia</a><a href="#espaco">Espaço e raio</a><a href="#superficie">Superfície e vidro</a><a href="#movimento">Movimento</a><a href="#botao">Botão</a><a href="#navegacao">Navegação</a><a href="#cards">Cards</a><a href="#campo">Campo</a><a href="#lista">Lista e toggle</a><a href="#feedback">Feedback</a><a href="#icones">Ícones</a><a href="#abertura">Abertura</a><a href="#arquivos">Arquivos</a>
+  </nav>
+
+  <section class="bloco" id="principios">
+    <div class="cabeca"><span class="rotulo">01</span><h2>Princípios</h2></div>
+    <ol class="regras">
+      <li><span><b>Uma cor por app.</b> A Casa é roxa com ouro nos detalhes e mora na noite; o Charlie é verde, de dia, com o roxo da casa nos detalhes; o Fórum é azul, de dia. O topo do Fórum continua roxo: é a casa por cima.</span></li>
+      <li><span><b>Serifa no título, sem serifa no corpo.</b> Sentient nos títulos e na leitura; Instrument Sans (com fallback na SF do sistema) no resto; Newsreader no texto longo do Charlie.</span></li>
+      <li><span><b>Vidro só no que flutua.</b> Topo, pílula, popover, modal e sheet. Conteúdo é opaco, descolado do fundo por sombra e por um filete de luz.</span></li>
+      <li><span><b>Alvo de toque de 44 px</b> no mínimo, sem engordar o desenho (a classe <code>.alvo</code> estende a área por fora). Nada abaixo de 11 px no celular.</span></li>
+      <li><span><b>Movimento curto e com mola no toque.</b> 90–420 ms, <code>ease-out</code> para entrar, mola para o press. Com movimento reduzido, nada se mexe.</span></li>
+      <li><span><b>Acrescentar sem mudar o fluxo.</b> A arquitetura das telas é a do Ícaro; o sistema dá acabamento, não reorganiza.</span></li>
+    </ol>
+  </section>
+
+  <section class="bloco" id="cor">
+    <div class="cabeca"><span class="rotulo">02</span><h2>Cor</h2>
+      <p>Os papéis são os do shadcn (<code>--primary</code>, <code>--card</code>…) mais os da casa (<code>--destaque</code>, <code>--apoio</code>, <code>--filete</code>). <span class="enf">Mude o tema no topo</span>: os nomes ficam, os valores trocam.</p>
+    </div>
+    <div class="grade" id="amostras"></div>
+    <h3>Marcas</h3>
+    <div class="grade">
+      <div class="amostra"><i style="background:var(--cor-casa)"></i><b>Casa</b><span>#8a6a2e · noite #f3d7a6</span></div>
+      <div class="amostra"><i style="background:var(--cor-charlie)"></i><b>Charlie</b><span>#3f7d4e · noite #d6eebe</span></div>
+      <div class="amostra"><i style="background:var(--cor-forum)"></i><b>Fórum</b><span>#3559a8 · noite #d5e2ff</span></div>
+      <div class="amostra"><i style="background:var(--ouro-gradiente)"></i><b>Ouro</b><span>#f2d9a0 → #c89b58</span></div>
+    </div>
+    <h3>Marca-texto do Charlie</h3>
+    <p class="t-leitura">Quatro canetas, nada além: <mark style="background:var(--hl-h1);color:inherit">amarela</mark>, <mark style="background:var(--hl-h4);color:inherit">vermelha</mark>, <mark style="background:var(--hl-h3);color:inherit">azul</mark> e <mark style="background:var(--hl-h2);color:inherit">verde</mark>.</p>
+    <div class="onde"><span>Código: <code>src/styles/ui-casa.css</code>, <code>src/components/casa/paletas.ts</code></span></div>
+  </section>
+
+  <section class="bloco" id="tipo">
+    <div class="cabeca"><span class="rotulo">03</span><h2>Tipografia</h2><p>Uma escala, as mesmas classes do app (<code>.t-*</code>). No desktop (≥ 64rem) os quatro primeiros sobem um degrau. <span class="enf">A serifa carrega o título</span>; o corpo é sempre sem serifa.</p></div>
+    <div class="escala">
+      <div><span class="t-display">Sua casa de estudos</span><span class="pequeno">.t-display · Sentient 400 · 28 → 40 px · −0,02em</span></div>
+      <div><span class="t-titulo">Continue assistindo</span><span class="pequeno">.t-titulo · Sentient 500 · 22 → 28 px</span></div>
+      <div><span class="t-subtitulo">Filosofia Familiar</span><span class="pequeno">.t-subtitulo · Sentient 600 · 17 → 18 px</span></div>
+      <div><span class="t-card">Aula 3 · O orçamento do casal</span><span class="pequeno">.t-card · 500 · 15 px</span></div>
+      <div><span class="t-corpo">O corpo do app tem 15 px e entrelinha de 1,6, na tinta do corpo e não no preto puro.</span><span class="pequeno">.t-corpo · 400 · 15 px · --ink-body</span></div>
+      <div><span class="t-leitura">A leitura longa usa a serifa e para em 68 caracteres por linha, para o olho não se perder na volta.</span><span class="pequeno">.t-leitura · Sentient 400 · 18 → 19 px · máx. 68ch</span></div>
+      <div><span class="t-legenda">Há 2 horas · 12 min de leitura</span><span class="pequeno">.t-legenda · 13 px · --muted-foreground</span></div>
+      <div><span class="t-rotulo">NOVO · PENSANDO ALTO</span><span class="pequeno">.t-rotulo · 600 · 12 px (mínimo de 11 px no celular)</span></div>
+    </div>
+  </section>
+
+  <section class="bloco" id="espaco">
+    <div class="cabeca"><span class="rotulo">04</span><h2>Espaço e raio</h2><p>Só oito degraus de espaço. Raio pela função: <span class="enf">controle 10–12, painel 16–20</span>, cápsula só em chip, badge e pílula.</p></div>
+    <div class="grade-2">
+      <div class="folha regua" id="regua"></div>
+      <div class="folha"><div class="raios">
+        <div style="border-radius:var(--r-controle)">controle 10</div>
+        <div style="border-radius:var(--r-controle-lg)">controle-lg 12</div>
+        <div style="border-radius:var(--r-painel)">painel 16</div>
+        <div style="border-radius:var(--r-painel-lg)">painel-lg 20</div>
+        <div style="border-radius:var(--r-pilula)">pílula</div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="bloco" id="superficie">
+    <div class="cabeca"><span class="rotulo">05</span><h2>Superfície e vidro</h2><p>O conteúdo é opaco e descola do fundo pela sombra (<code>--sombra-descola</code>) e pelo filete de luz no alto (<code>--glass-realce</code>). <span class="enf">O vidro fica com o que flutua</span>: desfoque de 28 px e saturação de 200 %.</p></div>
+    <div class="fundo-vidro">
+      <div class="sup sup-conteudo"><b>.superficie-casa</b><span class="pequeno">card, painel, lista</span></div>
+      <div class="sup sup-vidro"><b>.vidro-casa</b><span class="pequeno">topo, pílula, popover, modal</span></div>
+    </div>
+    <div class="sombras">
+      <div style="box-shadow:var(--sombra-1)">sombra-1</div>
+      <div style="box-shadow:var(--sombra-2)">sombra-2</div>
+      <div style="box-shadow:var(--glass-realce),var(--sombra-descola)">descola</div>
+      <div style="box-shadow:var(--glass-realce),var(--glass-sombra)">vidro</div>
+    </div>
+  </section>
+
+  <section class="bloco" id="movimento">
+    <div class="cabeca"><span class="rotulo">06</span><h2>Movimento</h2><p>Durações curtas e três curvas. <span class="enf">A mola é só do toque</span>; entrar e sair usam ease-out. Clique numa pista para tocar.</p></div>
+    <div class="grade-2" id="pistas"></div>
+  </section>
+
+  <section class="bloco" id="botao">
+    <div class="cabeca"><span class="rotulo">07</span><h2>Botão</h2><p>As variantes do <code>Button</code> (shadcn + <code>cva</code>). O <code>app</code> é o tamanho de toque, 44 px em cápsula; <span class="enf">o ouro é só da Casa, na noite</span>.</p>
+      <div class="onde"><span>Código: <code>src/components/ui/button.tsx</code></span></div></div>
+    <div class="folha">
+      <span class="rotulo">Variantes</span>
+      <div class="linha">
+        <button class="btn btn-primario">Primário</button>
+        <button class="btn btn-secundario">Secundário</button>
+        <button class="btn btn-contorno">Contorno</button>
+        <button class="btn btn-fantasma">Fantasma</button>
+        <button class="btn btn-perigo">Excluir</button>
+        <button class="btn btn-link">Link</button>
+        <button class="btn btn-ouro btn-app">Assinar a casa</button>
+      </div>
+      <span class="rotulo">Estados (primário)</span>
+      <div class="linha">
+        <div class="estado"><button class="btn btn-primario">Salvar</button><small>normal</small></div>
+        <div class="estado"><button class="btn btn-primario is-hover">Salvar</button><small>hover</small></div>
+        <div class="estado"><button class="btn btn-primario is-foco">Salvar</button><small>foco (anel 3 px)</small></div>
+        <div class="estado"><button class="btn btn-primario is-press">Salvar</button><small>press (0,97)</small></div>
+        <div class="estado"><button class="btn btn-primario" disabled>Salvar</button><small>desligado (50 %)</small></div>
+      </div>
+      <span class="rotulo">Tamanhos</span>
+      <div class="linha">
+        <button class="btn btn-secundario" style="height:24px;font-size:12px">xs 24</button>
+        <button class="btn btn-secundario" style="height:28px;font-size:13px">sm 28</button>
+        <button class="btn btn-secundario">default 32</button>
+        <button class="btn btn-secundario" style="height:36px">lg 36</button>
+        <button class="btn btn-primario btn-app"><svg><use href="#i-mais"/></svg>Novo texto</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" id="navegacao">
+    <div class="cabeca"><span class="rotulo">08</span><h2>Navegação</h2><p>No celular, a <span class="enf">pílula de vidro</span> troca de app no pé da tela; dentro de cada app, os chips do subnav rolam na horizontal e mostram que continuam.</p>
+      <div class="onde"><a href="https://mobile-revisao.app-aminha-casa.pages.dev/proposta/charlie">Ver no app</a><span>Código: <code>src/components/casa/CascaApp.tsx</code>, <code>Subnav.tsx</code>, <code>GavetaDaFrente.tsx</code></span></div></div>
+    <div class="folha">
+      <nav class="pilula" aria-label="Apps">
+        <a href="#navegacao" aria-current="page"><img src="assets/marcas/casa-medalhao.svg" alt="">Casa</a>
+        <a href="#navegacao"><img src="assets/marcas/charlie-simbolo-preto.svg" alt="" class="sim" data-dia="assets/marcas/charlie-simbolo-preto.svg" data-noite="assets/marcas/charlie-simbolo-claro.svg">Charlie</a>
+        <a href="#navegacao"><img src="assets/marcas/forum-simbolo-preto.svg" alt="" class="sim" data-dia="assets/marcas/forum-simbolo-preto.svg" data-noite="assets/marcas/forum-simbolo-gelo.svg">Fórum</a>
+      </nav>
+      <div class="chips" role="group" aria-label="Seções do Charlie">
+        <button class="chip" aria-pressed="true">Biblioteca de pensamentos</button>
+        <button class="chip" aria-pressed="false">Biblioteca de vídeos</button>
+        <button class="chip" aria-pressed="false">Gravador</button>
+        <button class="chip" aria-pressed="false">Transcritor</button>
+        <button class="chip" aria-pressed="false">Mapa mental</button>
+        <button class="chip" aria-pressed="false">Clube</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bloco" id="cards">
+    <div class="cabeca"><span class="rotulo">09</span><h2>Cards</h2><p>Um card só para o pensamento do Charlie e para o post do Fórum, medido no quadro de 808 px do Figma e <span class="enf">escalado por um único fator <code>--k</code></span>. Na frente do apoio, o polegar verde.</p>
+      <div class="onde"><a href="https://mobile-revisao.app-aminha-casa.pages.dev/proposta/forum">Ver no Fórum</a><a href="https://mobile-revisao.app-aminha-casa.pages.dev/proposta/charlie">Ver no Charlie</a><span>Código: <code>.card-j</code> em <code>src/styles/ui-casa.css</code></span></div></div>
+    <div class="grade-2">
+      <article class="card-j">
+        <div class="card-j-capa"><img src="assets/img/capa-charlie.webp" alt=""></div>
+        <div class="card-j-corpo">
+          <h3 class="card-j-titulo">Três envelopes: o orçamento que cabe na geladeira</h3>
+          <div class="card-j-rodape"><span class="apoio"><svg><use href="#i-polegar"/></svg>128</span><span><svg><use href="#i-balao"/></svg>24</span><span><svg><use href="#i-marcador"/></svg>Salvar</span></div>
+        </div>
+      </article>
+      <article class="card-j">
+        <div class="card-j-capa"><img src="assets/img/capa-forum.webp" alt=""></div>
+        <div class="card-j-corpo">
+          <h3 class="card-j-titulo">Como vocês revisam o que estudaram na semana?</h3>
+          <div class="card-j-rodape"><span class="apoio"><svg><use href="#i-polegar"/></svg>56</span><span><svg><use href="#i-balao"/></svg>13</span><span><svg><use href="#i-marcador"/></svg>Salvar</span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="bloco" id="campo">
+    <div class="cabeca"><span class="rotulo">10</span><h2>Campo de resposta</h2><p>Avatar, pílula que cresce até 160 px, clipe, GIF e enviar. <span class="enf">O texto digitado nunca fica abaixo de 16 px</span>: abaixo disso o Safari do iPhone dá zoom no campo.</p>
+      <div class="onde"><a href="https://mobile-revisao.app-aminha-casa.pages.dev/proposta/inicio/aula/149">Ver na aula</a><span>Código: <code>src/components/casa/CampoDeResposta.tsx</code>, <code>.campo-j</code></span></div></div>
+    <div class="folha">
+      <label class="campo"><span class="av"><img src="assets/img/avatar-1-96.webp" alt="" width="34" height="34"></span><span class="pil"><input type="text" placeholder="Escreva uma resposta" enterkeyhint="send" aria-label="Resposta"><span class="gif">GIF</span><button class="btn btn-fantasma" style="height:32px;padding:0 6px" aria-label="Anexar"><svg><use href="#i-clipe"/></svg></button></span></label>
+    </div>
+  </section>
+
+  <section class="bloco" id="lista">
+    <div class="cabeca"><span class="rotulo">11</span><h2>Lista e toggle</h2><p>O molde de toda lista de ações e de todo sheet: <span class="enf">um item por linha, 52–56 px</span>, ícone à esquerda, toggle ou seta à direita.</p>
+      <div class="onde"><a href="https://mobile-revisao.app-aminha-casa.pages.dev/proposta/perfil/configuracoes">Ver nas configurações</a></div></div>
+    <div class="lista">
+      <label><svg><use href="#i-lua"/></svg><span>Modo escuro</span><input type="checkbox" class="toggle" checked></label>
+      <label><svg><use href="#i-sino"/></svg><span>Notificações</span><input type="checkbox" class="toggle"></label>
+      <a href="#lista"><svg><use href="#i-engrenagem"/></svg><span>Preferências</span><svg><use href="#i-seta"/></svg></a>
+    </div>
+  </section>
+
+  <section class="bloco" id="feedback">
+    <div class="cabeca"><span class="rotulo">12</span><h2>Feedback</h2><p>A confirmação é uma <span class="enf">pílula verde que nasce perto do que mudou</span> e some em 1,2 s. Clique para tocar.</p></div>
+    <div class="folha linha"><button class="btn btn-secundario" id="tocar-salvo">Salvar</button><span class="salvo" id="salvo"><svg><use href="#i-check"/></svg>Salvo</span></div>
+  </section>
+
+  <section class="bloco" id="icones">
+    <div class="cabeca"><span class="rotulo">13</span><h2>Ícones vivos</h2><p>Lucide, traço 1,75. <span class="enf">O hover é do controle, não do ícone</span>: passar o ponteiro no item inteiro anima o ícone.</p>
+      <div class="onde"><span>Código: <code>src/components/casa/IconeVivo.tsx</code></span></div></div>
+    <div class="folha linha">
+      <button class="vivo"><svg data-anim="deslocar"><use href="#i-seta"/></svg>deslocar</button>
+      <button class="vivo"><svg data-anim="girar"><use href="#i-engrenagem"/></svg>girar</button>
+      <button class="vivo"><svg data-anim="balancar"><use href="#i-sino"/></svg>balançar</button>
+      <button class="vivo"><svg data-anim="pulsar"><use href="#i-mic"/></svg>pulsar</button>
+    </div>
+  </section>
+
+  <section class="bloco" id="abertura">
+    <div class="cabeca"><span class="rotulo">14</span><h2>Abertura de cada app</h2><p>Na primeira entrada da sessão, cada app abre na sua cor com a logo final, <span class="enf">em até 900 ms</span>. Clique para tocar.</p>
+      <div class="onde"><span>Código: <code>src/app/proposta/_casca/TransicaoDeFrente.tsx</code>, <code>transicao-frente.css</code></span></div></div>
+    <div class="grade-2">
+      <button class="abre mt-casa" style="border:0;cursor:pointer" aria-label="Tocar a abertura da Casa"><img src="assets/marcas/casa-medalhao-horizontal.svg" alt=""></button>
+      <button class="abre mt-charlie" style="border:0;cursor:pointer" aria-label="Tocar a abertura do Charlie"><img src="assets/marcas/charlie-horizontal-claro-no-escuro.svg" alt=""></button>
+      <button class="abre mt-forum" style="border:0;cursor:pointer" aria-label="Tocar a abertura do Fórum"><img src="assets/marcas/forum-horizontal-gelo-no-escuro.svg" alt=""></button>
+    </div>
+  </section>
+
+  <section class="bloco" id="arquivos">
+    <div class="cabeca"><span class="rotulo">15</span><h2>Arquivos</h2><p>O sistema mora no repositório, ao lado do app. <span class="enf"><code>tokens.css</code> é a fonte</span>; o JSON sai dele.</p></div>
+    <div class="folha">
+      <div class="onde" style="font-size:14px">
+        <a href="tokens.css">tokens.css</a><a href="tokens.json">tokens.json</a>
+        <a href="https://github.com/merencianno/app-minha-casa-handoff/tree/main/design-system">design-system/ no GitHub</a>
+        <a href="https://github.com/merencianno/app-minha-casa-handoff/blob/main/docs/DESIGN-SYSTEM.md">docs/DESIGN-SYSTEM.md</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer><div class="wrap"><p class="pequeno">Design System do app Minha Casa · v0.1 · protótipo, não aprovado como versão de produção. Todos os direitos reservados.</p></div></footer>
+
+<script>
+  (function () {
+    var body = document.body;
+    var botoes = document.querySelectorAll(".temas button");
+    function aplicar(t) {
+      body.setAttribute("data-tema", t);
+      botoes.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === t)); });
+      var escuro = /noite$/.test(t);
+      document.querySelectorAll(".sim").forEach(function (img) { img.src = escuro ? img.dataset.noite : img.dataset.dia; });
+      try { localStorage.setItem("ds-tema", t); } catch (e) {}
+      pintarAmostras();
+    }
+    botoes.forEach(function (b) { b.addEventListener("click", function () { aplicar(b.dataset.t); }); });
+
+    var papeis = [["background", "Fundo"], ["foreground", "Tinta"], ["card", "Card"], ["muted", "Apagado"], ["primary", "Ação"], ["destaque", "Destaque"], ["apoio-icone", "Apoio"], ["destructive", "Perigo"], ["ouro-texto", "Detalhe"], ["border", "Borda"]];
+    var amostras = document.getElementById("amostras");
+    amostras.innerHTML = papeis.map(function (p) { return '<div class="amostra"><i style="background:var(--' + p[0] + ')"></i><b>' + p[1] + '</b><span data-v="' + p[0] + '"></span></div>'; }).join("");
+    function pintarAmostras() {
+      var cs = getComputedStyle(body);
+      amostras.querySelectorAll("[data-v]").forEach(function (s) { s.textContent = "--" + s.dataset.v + " " + cs.getPropertyValue("--" + s.dataset.v).trim(); });
+    }
+
+    var regua = document.getElementById("regua");
+    [["e-1", 4], ["e-2", 8], ["e-3", 12], ["e-4", 16], ["e-6", 24], ["e-8", 32], ["e-12", 48], ["e-16", 64]].forEach(function (e) {
+      regua.insertAdjacentHTML("beforeend", '<div><code>--' + e[0] + '</code><i style="width:' + e[1] * 3 + 'px"></i></div>');
+    });
+
+    var pistas = document.getElementById("pistas");
+    [["--dur-toque", "--ease-mola", "toque · 90 ms · mola"], ["--dur-base", "--ease-out", "hover · 200 ms · ease-out"], ["--dur-painel", "--ease-out", "painel · 320 ms · ease-out"], ["--dur-entrada", "--ease-out", "entrada · 420 ms · ease-out"], ["--dur-painel", "--ease-in", "saída · 320 ms · ease-in"], ["--dur-entrada", "--ease-mola", "mola · 420 ms"]].forEach(function (p) {
+      pistas.insertAdjacentHTML("beforeend", '<div class="folha"><span class="pequeno">' + p[2] + '</span><button class="pista" style="border:0;cursor:pointer;width:100%" aria-label="Tocar ' + p[2] + '"><i style="transition:transform var(' + p[0] + ') var(' + p[1] + ')"></i></button></div>');
+    });
+    pistas.addEventListener("click", function (e) { var b = e.target.closest(".pista"); if (b) b.classList.toggle("vai"); });
+
+    var salvo = document.getElementById("salvo");
+    document.getElementById("tocar-salvo").addEventListener("click", function () { salvo.classList.remove("anima"); void salvo.offsetWidth; salvo.classList.add("anima"); });
+    document.querySelectorAll(".abre").forEach(function (a) { a.addEventListener("click", function () { a.classList.remove("toca"); void a.offsetWidth; a.classList.add("toca"); }); a.classList.add("toca"); });
+
+    var salvoTema = null; try { salvoTema = localStorage.getItem("ds-tema"); } catch (e) {}
+    aplicar(salvoTema && document.querySelector('.temas [data-t="' + salvoTema + '"]') ? salvoTema : "papel");
+  })();
+</script>
+</body>
+</html>

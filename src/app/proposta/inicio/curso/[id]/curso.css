@@ -1,0 +1,21 @@
+.curso-pagina { max-width: 1240px; }
+.curso-voltar { display:inline-flex; align-items:center; gap:4px; min-height:44px; color:var(--ink-body); font-size:14px; }
+.curso-voltar:hover { color:var(--foreground); }
+.curso-cabecalho { display:grid; grid-template-columns:minmax(0, 0.95fr) minmax(0, 1fr); gap:clamp(24px,4vw,64px); align-items:center; margin:24px 0 54px; }
+.curso-capa { width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:18px; box-shadow:var(--sombra-descola); }
+.curso-apresentacao h1 { font-family:var(--display); font-size:clamp(32px,4vw,58px); line-height:1.08; letter-spacing:-0.025em; text-wrap:balance; margin:12px 0 16px; }
+.curso-descricao { color:var(--ink-body); max-width:62ch; line-height:1.65; }
+.curso-comecar { display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:46px; border-radius:999px; padding:0 23px; background:var(--primary); color:var(--primary-foreground); font-weight:600; margin-top:25px; }
+.curso-aulas { max-width:960px; margin-inline:auto; }
+.curso-aulas-cab { display:flex; align-items:baseline; justify-content:space-between; gap:20px; border-bottom:1px solid var(--linha-sutil); padding-bottom:16px; }
+.curso-aulas-cab h2 { font-family:var(--display); font-size:30px; }
+.curso-aulas-cab span { color:var(--muted-foreground); font-size:13px; }
+.curso-aula { display:flex; align-items:center; gap:18px; min-height:96px; padding:14px 8px; border-bottom:1px solid var(--linha-sutil); border-radius:8px; }
+.curso-aula:hover, .curso-aula:focus-visible { background:var(--item-hover); }
+.curso-numero { width:28px; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
+.curso-aula img { width:112px; aspect-ratio:16/9; object-fit:cover; border-radius:8px; }
+.curso-aula-texto { min-width:0; display:flex; flex:1; flex-direction:column; gap:4px; }
+.curso-aula-texto strong { font-weight:600; line-height:1.35; text-wrap:pretty; }
+.curso-aula-texto small { color:var(--muted-foreground); }
+.curso-aula-play { flex:none; color:var(--muted-foreground); }
+@media(max-width:700px) { .curso-cabecalho { grid-template-columns:1fr; gap:22px; margin-bottom:40px; } .curso-aula { gap:12px; } .curso-aula img { width:82px; } .curso-numero { width:20px; } }

@@ -1,0 +1,27 @@
+/* A faixa do app (theme/app-nativo.css do original, `.amc-faixa-app`), com as cores da casa. */
+.faixa-app {
+  position: relative; z-index: 41; display: flex; align-items: center; gap: 8px; min-height: 60px; padding: 8px 12px 8px 4px;
+  background: var(--card); border-bottom: 1px solid var(--linha-sutil); color: var(--foreground);
+}
+.ui-casa .faixa-app-fechar {
+  flex: none; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; color: var(--muted-foreground);
+  -webkit-tap-highlight-color: transparent;
+}
+.faixa-app-icone {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px;
+  background: radial-gradient(120% 90% at 30% 10%, #2a1f52 0%, #141417 70%); box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 0.14);
+}
+/* T-040: o símbolo final da casa (o medalhão do Figma), no lugar do arco de linhas antigo e sem o degradê nosso */
+.faixa-app-icone span {
+  display: block; width: 30px; aspect-ratio: 300 / 296; border-radius: 50%;
+  background: url("/id/abertura/casa-simbolo-medalhao.svg") center / contain no-repeat;
+}
+.faixa-app-texto { flex: 1; min-width: 0; margin: 0; font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: -0.01em; text-wrap: balance; }
+.faixa-app-baixar {
+  flex: none; display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border-radius: 999px;
+  background: var(--primary); color: var(--primary-foreground) !important; font-size: 15px; line-height: 20px; font-weight: 600;
+  transition: transform var(--dur-rapida) var(--ease-out), background-color var(--dur-rapida) var(--ease-out);
+}
+.faixa-app-baixar:hover { background: var(--primary-hover); }
+.faixa-app-baixar:active { transform: scale(0.97); }
+@media (min-width: 901px) { .faixa-app { display: none; } }

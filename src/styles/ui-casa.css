@@ -1,0 +1,1827 @@
+/* ui-casa: a base de UI das telas novas (proposta T-011). Tailwind 4 + shadcn, escopado.
+   Molde de src/app/direcao/id/tipografia/ui.css: sem o preflight do Tailwind (as outras páginas são
+   CSS Modules e não podem herdar o reset numa navegação pelo cliente). Os tokens valem só em página
+   que tem um `.ui-casa` montado (`:root:has(.ui-casa)`), o que também cobre o que o Radix leva por
+   portal ao <body> (menu, modal, sheet, popover).
+   Dia = Charlie e Fórum (papel). Noite = A Minha Casa (`.ui-casa.dark`).
+   Acento do Charlie por atributo: data-acento="casa" (ameixa/ametista) ou "capa" (vermelho da
+   poltrona da capa do livro). Regras de uso: modulos/charlie/direcao-visual/padrao-ui-liquid-glass.md */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@source "../components";
+@source "../app/proposta";
+
+@custom-variant dark (&:is(.dark *));
+
+/* ---------- Tokens fixos (iguais nos dois temas) ---------- */
+:root:has(.ui-casa) {
+  --sf: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", var(--font-ui), system-ui, sans-serif;
+  /* Títulos na Sentient em toda a casa (§140; veio do Figma no §J43, só no Início). @font-face no fim do arquivo. */
+  --display: "Sentient", Georgia, serif;
+
+  /* Espaço: só estes degraus (4/8/12/16/24/32/48/64). No Tailwind: 1 2 3 4 6 8 12 16. */
+  --e-1: 4px;
+  --e-2: 8px;
+  --e-3: 12px;
+  --e-4: 16px;
+  --e-6: 24px;
+  --e-8: 32px;
+  --e-12: 48px;
+  --e-16: 64px;
+  --gutter: 1rem;
+  --conteudo-max: 95rem;
+  --topo-h: 64px;
+
+  /* Raios: controle 10–12, painel 16–20, cápsula só em chip/badge/pílula de navegação. */
+  --radius: 0.625rem;
+  --r-controle: 10px;
+  --r-controle-lg: 12px;
+  --r-painel: 16px;
+  --r-painel-lg: 20px;
+
+  /* Vidro */
+  /* Liquid glass de verdade (T-024, pedido 88): desfoque e saturação mais fortes. */
+  --glass-blur: 28px;
+  --glass-blur-espesso: 44px;
+  --glass-blur-fino: 18px;
+  --glass-saturate: 200%;
+
+  /* Movimento */
+  --dur-rapida: 120ms;
+  --dur-base: 200ms;
+  --dur-painel: 320ms;
+  --dur-entrada: 420ms;
+  /* T-040 (ideias § E): o toque (press state) e o tempo da pílula "Salvo" */
+  --dur-toque: 90ms;
+  --dur-selo: 1200ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.55, 0, 0.45, 1);
+  --ease-mola: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+/* A serifa dos títulos resolvida também no próprio .ui-casa (as rotas de direção montam o .ui-casa sem o :root). A
+   Fraunces saiu dos títulos no §140; a variável dela segue carregada para as folhas de direção que a citam. */
+.ui-casa { --display: "Sentient", Georgia, serif; }
+
+/* Logotipo do topo (T-024, pedidos 65 e 69): o símbolo da casa + o nome. Quatro estilos (data-estilo no .logo-casa;
+   folha em /direcao/logo-topo), o em uso é ESTILO_LOGO em CascaApp.tsx. Tamanho, peso e espaçamento de cada um nestes
+   tokens. Alinhamento ótico: o nome é aparado na altura de versal e na linha de base (text-box), então o centro da
+   caixa é o centro das versais, e o flex o alinha ao centro do símbolo. A cor acompanha o símbolo (ameixa no dia,
+   ouro na noite). */
+:root:has(.ui-casa) {
+  --logo-simbolo: 28px;
+  --logo-vao: 12px;
+  /* A casa no tema claro: preta (pedido 72; era ameixa #2a1446). No escuro, segue a dourada. */
+  --logo-tinta: #111113;
+  /* (a) Newsreader em versais */
+  --logo-a-tamanho: 15px; --logo-a-peso: 500; --logo-a-espaco: 0.14em;
+  /* (b) versais na sans da interface */
+  --logo-b-tamanho: 12.5px; --logo-b-peso: 600; --logo-b-espaco: 0.24em;
+  /* (c) empilhada: "A MINHA" pequeno sobre "CASA" */
+  --logo-c-sobre: 8.5px; --logo-c-sobre-espaco: 0.42em; --logo-c-tamanho: 19px; --logo-c-espaco: 0.16em;
+  /* (d) mista: "A MINHA" na sans pequena + "CASA" em Newsreader */
+  --logo-d-pre: 10px; --logo-d-pre-espaco: 0.26em; --logo-d-tamanho: 18px; --logo-d-espaco: 0.1em;
+  /* Charlie: a assinatura em caixa normal */
+  --logo-charlie-tamanho: 21px;
+  /* (e) O nome do Figma (§140 e §148): o "Minha Casa" desenhado por ela (public/id/marcas/minha-casa-nome.svg, "Minha"
+     reto e "Casa" itálico), na mesma métrica da logo dela: 17 px de altura, 10 px de vão visual até o ícone de 28 px. O
+     nosso arco tem respiro transparente (3,4 px dos lados, 2 px em cima e embaixo a 30 px), então sobe para 32 px (o
+     desenho fica com ~28 px, como o ícone dela) e o vão desconta o respiro. */
+  --logo-e-simbolo: 32px; --logo-e-vao: 6.5px;
+  /* T-025 (#24, call de 14/10): o nome registrado é "A Minha Casa". O "A" foi desenhado no traço do "Minha" dela (as
+     medidas do M: perna grossa 50 e fina 14 no viewBox de 350, as serifas e os colchetes do M), na mesma linha de base e
+     altura de versal, a 100 unidades do M (o dobro do vão entre "Minha" e "Casa", que se separam pelo itálico). O SVG
+     é public/id/a-minha-casa-nome.svg; o gerador fica em arquivo-local/pw/t025-gerar-a.mjs. (Guardado: a v2 abaixo o
+     substitui no app.)
+     T-025 (#24, pedidos 156 e 157), v2: a logo composta. O "A" cursivo de pena antiga (Pinyon Script, a copperplate das
+     fontes de caneta de /direcao/charlie/assinatura), 1,35 vez a versal e assentado na linha de base; "Minha" em Fraunces
+     500 e "Casa" em Newsreader 500 itálico (opsz 72), contornados das fontes num SVG só (public/id/a-minha-casa-nome-v2.svg;
+     o gerador fica em arquivo-local/pw/t025-gerar-logo.mjs). A caixa é simétrica em volta do centro das versais (o "A"
+     sobe acima delas e a mesma folga fica embaixo), então o centro da caixa é o das versais e o flex o alinha ao centro do
+     símbolo, como antes. §195: o A G1 substitui apenas o A anterior; os contornos de "Minha Casa" continuam os mesmos.
+     As medidas se dão pela versal (--logo-e-cap); a altura da caixa é a versal / 0,5872. */
+  --logo-e-cap: 15.3px;
+  --logo-nome-cap: 0.5872;
+  --logo-nome-ar: 2931 / 596;
+  --logo-e-nome: calc(var(--logo-e-cap) / var(--logo-nome-cap));
+}
+.logo-nome {
+  font-family: var(--f-newsreader), Georgia, serif;
+  font-optical-sizing: auto;
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--logo-tinta);
+  text-box: trim-both cap alphabetic;
+  transition: color 500ms var(--ease-out);
+}
+.logo-casa .logo-nome { text-transform: uppercase; }
+.logo-casa[data-estilo="versal-serifa"] .logo-nome { font-size: var(--logo-a-tamanho); font-weight: var(--logo-a-peso); letter-spacing: var(--logo-a-espaco); margin-right: calc(-1 * var(--logo-a-espaco)); }
+.logo-casa[data-estilo="versal-sans"] .logo-nome { font-family: var(--sf); font-size: var(--logo-b-tamanho); font-weight: var(--logo-b-peso); letter-spacing: var(--logo-b-espaco); margin-right: calc(-1 * var(--logo-b-espaco)); }
+.logo-casa[data-estilo="empilhada"] .logo-nome { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; text-box: none; }
+.logo-casa[data-estilo="empilhada"] .logo-sobre { font-family: var(--sf); font-size: var(--logo-c-sobre); font-weight: 600; letter-spacing: var(--logo-c-sobre-espaco); text-box: trim-both cap alphabetic; }
+.logo-casa[data-estilo="empilhada"] .logo-palavra { font-size: var(--logo-c-tamanho); letter-spacing: var(--logo-c-espaco); text-box: trim-both cap alphabetic; }
+.logo-casa[data-estilo="mista"] .logo-nome { font-size: var(--logo-d-tamanho); letter-spacing: var(--logo-d-espaco); }
+.logo-casa[data-estilo="mista"] .logo-pre { font-family: var(--sf); font-size: var(--logo-d-pre); font-weight: 600; letter-spacing: var(--logo-d-pre-espaco); margin-right: 0.35em; }
+.logo-nome-charlie { color: var(--foreground); font-size: var(--logo-charlie-tamanho); letter-spacing: -0.01em; }
+.logo-nome-charlie-vetor { display: block; width: auto; height: var(--logo-charlie-tamanho); }
+.ui-casa.dark .marca-gravura-charlie { content: url("/id/medalhao/charlie-simbolo-branco.svg"); }
+.ui-casa.dark .logo-nome-charlie-vetor { content: url("/id/medalhao/charlie-nome-branco.svg"); }
+.ui-casa.dark .marca-nome-charlie-vetor { content: url("/id/medalhao/charlie-nome-branco.svg"); }
+/* (e) A logo composta com A G1: por máscara, com tinta do texto no claro e
+   #f3d7a6 no escuro; o símbolo segue o nosso, na cor que tem. Centrados um no outro, como os dela. Abaixo de 1152 px o
+   topo não tem lugar para o nome ao lado do menu (a 768 o menu dela quebra "Minha Casa" em duas linhas e as ações saem
+   da tela): fica só o símbolo. */
+.logo-casa[data-estilo="desenhado"] { gap: var(--logo-e-vao); }
+.logo-casa-medalhao { display: block; flex: none; border-radius: 50%; object-fit: contain; }
+.logo-nome-desenhado { display: block; width: auto; height: 21px; }
+.logo-nome-desenhado {
+  display: inline-block;
+  flex-shrink: 0;
+  height: var(--logo-e-nome);
+  aspect-ratio: var(--logo-nome-ar);
+  background: var(--foreground);
+  -webkit-mask: url("/id/estudos-a-gpt/g1-saida-suave-logo-tres-quartos.svg") center / contain no-repeat;
+  mask: url("/id/estudos-a-gpt/g1-saida-suave-logo-tres-quartos.svg") center / contain no-repeat;
+  transition: background-color 500ms var(--ease-out);
+}
+:is(.ui-casa.dark, .ui-casa .dark) .logo-nome-desenhado { background: #f3d7a6; }
+.topo-logo .logo-nome-desenhado { display: none; }
+@media (min-width: 72rem) { .topo-logo .logo-nome-desenhado { display: inline-block; } }
+.topo-logo .logo-nome-desenhado { display: none; }
+@media (min-width: 72rem) { .topo-logo .logo-nome-desenhado { display: block; } }
+/* T-025: no Charlie, o canto leva a marca do Charlie no verde dele (a mesma da pill do celular); o nome segue a regra da
+   casa: só a partir de 1152 px. */
+.ui-casa .topo-logo-charlie .marca-mascara { color: var(--cor-charlie); }
+/* T-040 (§338, §340): o canto do Charlie e do Fórum segue a carta do trio dela (q63, juntas-faixa-*.svg): a fonte, o
+   peso, o tamanho da letra e o vão entre o símbolo e o nome saem de lá (public/id/abertura/*-kv-*.svg, todas na mesma
+   caixa). Duas camadas: o símbolo e o nome, que vai por máscara na tinta do tema (preto no claro, claro no escuro).
+   Charlie: no claro, o leitor em gravura colorida; no escuro, o símbolo chapado claro (textura nunca sobre o escuro).
+   Fórum: o símbolo no azul do Fórum (no escuro, o gelo). Abaixo de 1152 px, só o símbolo. A abertura entre os apps não
+   usa isto. */
+.ui-casa .topo-logo-final {
+  --tlf-h: 30px;
+  position: relative;
+  display: block;
+  flex: none;
+  height: var(--tlf-h);
+  aspect-ratio: var(--tlf-ar-simbolo);
+  overflow: hidden;
+}
+.ui-casa .topo-logo-final > span { position: absolute; top: 0; bottom: 0; left: 0; width: calc(var(--tlf-h) * var(--tlf-razao)); }
+.ui-casa .tlf-nome { display: none; background: var(--foreground); -webkit-mask: var(--tlf-nome) left center / 100% 100% no-repeat; mask: var(--tlf-nome) left center / 100% 100% no-repeat; }
+.ui-casa .tlf-simbolo { background: var(--tlf-cor-simbolo); -webkit-mask: var(--tlf-simbolo) left center / 100% 100% no-repeat; mask: var(--tlf-simbolo) left center / 100% 100% no-repeat; }
+.ui-casa .topo-logo-final[data-marca="charlie"] {
+  --tlf-razao: 5.387; --tlf-ar: 257.5 / 47.8; --tlf-ar-simbolo: 51 / 47.8;
+  --tlf-nome: url("/id/abertura/charlie-kv-nome.svg"); --tlf-simbolo: url("/id/abertura/charlie-kv-simbolo.svg"); --tlf-cor-simbolo: #ece9da;
+}
+/* no claro, a gravura no lugar do símbolo chapado */
+.ui-casa:not(.dark) .topo-logo-final[data-marca="charlie"] .tlf-simbolo {
+  background: url("/id/abertura/charlie-kv-gravura.svg") left center / 100% 100% no-repeat;
+  -webkit-mask: none;
+  mask: none;
+}
+.ui-casa .topo-logo-final[data-marca="forum"] {
+  --tlf-razao: 5.156; --tlf-ar: 243.9 / 47.3; --tlf-ar-simbolo: 45.5 / 47.3;
+  --tlf-nome: url("/id/abertura/forum-kv-nome.svg"); --tlf-simbolo: url("/id/abertura/forum-kv-simbolo.svg"); --tlf-cor-simbolo: var(--cor-forum);
+}
+@media (min-width: 72rem) {
+  .ui-casa .topo-logo-final { aspect-ratio: var(--tlf-ar); }
+  .ui-casa .tlf-nome { display: block; }
+}
+/* §156: o símbolo (a poltrona) no verde e o nome "Charlie" preto (a cor do texto do tema), no canto, na pill e na lista do
+   seletor do celular, que são o mesmo canto no celular. */
+.ui-casa .topo-logo-charlie .marca-nome,
+.ui-casa .marca-da-frente[data-marca="charlie"] .marca-mascara.marca-nome { color: var(--foreground); }
+.ui-casa .marca-nome-newsreader {
+  color: var(--foreground);
+  font-family: var(--f-newsreader), Georgia, serif;
+  font-weight: 450;
+  font-optical-sizing: auto;
+  line-height: 1;
+  letter-spacing: -.05em;
+  white-space: nowrap;
+}
+/* §157: no Fórum, a marca do Fórum no canto, como a do Charlie: o símbolo no azul do Fórum e o nome preto (a cor do texto,
+   claro no modo escuro do Fórum); também na pill e na lista do seletor do celular. */
+.ui-casa .topo-logo-forum .marca-mascara { color: var(--cor-forum); }
+.ui-casa .topo-logo-forum .marca-nome,
+.ui-casa .marca-da-frente[data-marca="forum"] .marca-mascara.marca-nome { color: var(--foreground); }
+.topo-logo .marca-nome { display: none; }
+@media (min-width: 72rem) { .topo-logo .marca-nome { display: inline-block; } }
+/* Sem text-box (Firefox, por ora): o nome desce um pouco para compensar o espaço de ascendente. */
+@supports not (text-box: trim-both cap alphabetic) {
+  .logo-nome { transform: translateY(0.08em); }
+}
+:is(.ui-casa.dark, .ui-casa .dark) .logo-nome:not(.logo-nome-charlie) {
+  color: #e3c88f;
+  background: linear-gradient(180deg, #f2d9a0 10%, #c89b58 95%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+@media (min-width: 40rem) { :root:has(.ui-casa) { --gutter: 2rem; } }
+@media (min-width: 80rem) { :root:has(.ui-casa) { --gutter: clamp(3rem, 4.45vw, 5rem); } }
+
+/* ---------- Dia: papel (Charlie, Fórum). Acento padrão = casa (ameixa/ametista). ---------- */
+:root:has(.ui-casa),
+.ui-casa .claro {
+  --background: #f6f2ea;
+  --foreground: #1f1828;
+  --ink-body: rgb(31 24 40 / 0.76);
+  --card: #fffdf9;
+  --card-foreground: #1f1828;
+  --popover: #fffdf9;
+  --popover-foreground: #1f1828;
+  --primary: #2a1446;
+  --primary-hover: #3a2160;
+  --primary-foreground: #f6f2ea;
+  --secondary: rgb(42 20 70 / 0.06);
+  --secondary-foreground: #1f1828;
+  --muted: #eee8dc;
+  --muted-foreground: #675f72;
+  --accent: rgb(42 20 70 / 0.06);
+  --accent-foreground: #1f1828;
+  --destaque: #6a4bc4;
+  --destaque-suave: #ebe4f6;
+  --destructive: #b5312a;
+  --border: rgb(42 20 70 / 0.1);
+  --input: rgb(42 20 70 / 0.16);
+  --ring: #6a4bc4;
+  --ouro-texto: #7e5f26;
+  --apoio: #15803d; /* o texto do Apoiado: verde, como no original do Ícaro e do Hericlis (T-040, §330) */
+  --apoio-icone: #26cb73; /* §395: o polegar verde do apoio no Fórum, o do Figma e do Ícaro */
+  --detalhe: var(--destaque); /* detalhes de marca (marcadores, ícones de destaque): roxo; dourado na casa (T-024) */
+
+  --controle-sec: rgb(42 20 70 / 0.055);
+  --controle-sec-hover: rgb(42 20 70 / 0.09);
+  --item-ativo: rgb(42 20 70 / 0.07);
+  --item-hover: rgb(42 20 70 / 0.045);
+  --linha-sutil: rgb(42 20 70 / 0.08);
+  --filete: rgb(42 20 70 / 0.13); /* separadores que delimitam (Fórum, linha do X; T-024) */
+  --hover-linha: rgb(42 20 70 / 0.028); /* fundo de uma linha inteira (post) no hover */
+
+  --ambiente: radial-gradient(64rem 36rem at 100% -8%, rgb(106 75 196 / 0.05), transparent 60%),
+    radial-gradient(56rem 32rem at 0% 0%, rgb(201 150 46 / 0.045), transparent 62%);
+  --glass-bg: rgb(255 253 249 / 0.84);
+  --glass-bg-leve: rgb(255 253 249 / 0.42);
+  --glass-bg-espesso: rgb(255 253 249 / 0.92);
+  --glass-bg-fino: rgb(246 242 234 / 0.72);
+  --glass-fallback: rgb(251 249 245 / 0.98);
+  --glass-lente: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.7), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.4), transparent 40%);
+  --glass-borda: linear-gradient(170deg, #fff 0%, rgb(31 24 40 / 0.08) 40%, rgb(31 24 40 / 0.06) 70%, rgb(31 24 40 / 0.12) 100%);
+  --glass-realce: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(31 24 40 / 0.04);
+  --glass-sombra: 0 1px 2px rgb(31 24 40 / 0.06), 0 12px 32px -10px rgb(31 24 40 / 0.16);
+  --glass-sombra-espessa: 0 2px 6px rgb(31 24 40 / 0.08), 0 32px 80px -20px rgb(31 24 40 / 0.28);
+  --sombra-1: 0 1px 2px rgb(31 24 40 / 0.06);
+  --sombra-2: 0 1px 2px rgb(31 24 40 / 0.05), 0 8px 24px -12px rgb(31 24 40 / 0.18);
+  --sombra-botao: inset 0 1px 0 rgb(255 255 255 / 0.16), 0 1px 2px rgb(31 24 40 / 0.2);
+  --veu: rgb(31 24 40 / 0.22);
+  /* A sombra que descola cartões e painéis do fundo (pedido 88). */
+  --sombra-descola: 0 1px 2px rgb(20 24 38 / 0.06), 0 12px 32px -14px rgb(20 24 38 / 0.22);
+  /* Camadas do fundo da página (T-024): gradiente do tema e grão que esconde o banding. */
+  --gradiente-fundo: none;
+  --grao: none;
+  color-scheme: light;
+}
+
+/* Acento "capa": o vermelho-tomate da poltrona (amostra da capa: #C15944 luz, #9D503A sombra),
+   aprofundado para AA: branco sobre #B24A35 = 5,35:1; #A9432F sobre o papel = 5,33:1. */
+:root:has(.ui-casa[data-acento="capa"]) {
+  --primary: #b24a35;
+  --primary-hover: #9d3b28;
+  --primary-foreground: #ffffff;
+  --destaque: #a9432f;
+  --destaque-suave: #f6e3dc;
+  --ring: #a9432f;
+  --ambiente: radial-gradient(64rem 36rem at 100% -8%, rgb(193 89 68 / 0.06), transparent 60%),
+    radial-gradient(56rem 32rem at 0% 0%, rgb(201 150 46 / 0.045), transparent 62%);
+}
+
+/* ---------- Noite: A Minha Casa (aulas, MinhaBase, Início) ----------
+   Fundo (T-024, pedido 62, refs 03 e 04 em modulos/home/referencias/2026-10-13-fundo-gradiente/):
+   base quase preta, dois brilhos roxos grandes e difusos, um calor de ouro discreto embaixo e uma
+   vinheta suave nas bordas. Os brilhos caem em degraus (sem borda de anel) e o grão fino por cima
+   esconde o banding do 8 bits. Fixo na viewport (body, background-attachment: fixed).
+   Menos roxo (T-024, pedido 70): base, cartões, vidro e superfícies em preto e grafite neutros; o roxo fica só nos
+   detalhes (os brilhos do gradiente, foco, ativo, hover), porque as thumbs e o gradiente já o trazem. */
+:root:has(.ui-casa.dark),
+.ui-casa .dark {
+  --background: #0d0d10;
+  --foreground: #f5f2ec;
+  --ink-body: rgb(245 242 236 / 0.74);
+  --card: #141417;
+  --card-foreground: #f5f2ec;
+  --popover: #161619;
+  --popover-foreground: #f5f2ec;
+  /* Uma cor por frente (T-024, pedido 80): a casa é roxa (ação, ativo, brilhos, selos), com o ouro nos detalhes. */
+  --primary: #6d4fd6;
+  --primary-hover: #7d61e0;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(255 255 255 / 0.08);
+  --secondary-foreground: #f5f2ec;
+  --muted: #1d1d21;
+  --muted-foreground: #a6a6ae;
+  --accent: rgb(255 255 255 / 0.07);
+  --accent-foreground: #f5f2ec;
+  --destaque: #a48bf0;
+  --destaque-suave: rgb(164 139 240 / 0.16);
+  --destructive: #e5675e;
+  --border: rgb(255 255 255 / 0.09);
+  --input: rgb(255 255 255 / 0.14);
+  --ring: #a48bf0;
+  --ouro-texto: #e3c88f;
+  --apoio: #4ade80;
+  --apoio-icone: #4ade80;
+  --detalhe: #e3c88f;
+
+  --controle-sec: rgb(255 255 255 / 0.08);
+  --controle-sec-hover: rgb(255 255 255 / 0.13);
+  --item-ativo: rgb(141 112 240 / 0.2);
+  --item-hover: rgb(255 255 255 / 0.05);
+  --linha-sutil: rgb(255 255 255 / 0.07);
+  --filete: rgb(227 200 143 / 0.16);
+  --hover-linha: rgb(255 255 255 / 0.03);
+
+  --brilho-roxo: 112 72 208;
+  --brilho-roxo-fundo: 74 40 150;
+  /* O brilho de baixo era dourado; saiu a pedido da direção (pedidos 116 e 128): agora um roxo noite. */
+  --brilho-ouro: 64 44 140;
+  /* Quase-preto neutro dos véus sobre vídeo e imagem (destaque do Início, T-024). */
+  --noite-funda: 5 5 6;
+  --ambiente: none;
+  --gradiente-fundo: none;
+  --grao: none;
+  --glass-bg: rgb(22 22 25 / 0.6);
+  --glass-bg-leve: rgb(22 22 25 / 0.42);
+  --glass-bg-espesso: rgb(18 18 21 / 0.8);
+  --glass-bg-fino: rgb(8 8 10 / 0.6);
+  --glass-fallback: rgb(20 20 23 / 0.97);
+  --glass-lente: radial-gradient(120% 80% at 0% 0%, rgb(255 255 255 / 0.07), transparent 55%),
+    linear-gradient(180deg, rgb(255 255 255 / 0.035), transparent 40%);
+  --glass-borda: linear-gradient(170deg, rgb(255 255 255 / 0.26) 0%, rgb(255 255 255 / 0.07) 32%, rgb(255 255 255 / 0.03) 60%, rgb(255 255 255 / 0.12) 100%);
+  --glass-realce: inset 0 1px 0 rgb(255 255 255 / 0.1), inset 0 -1px 0 rgb(0 0 0 / 0.25);
+  --glass-sombra: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 32px -8px rgb(0 0 0 / 0.45);
+  --glass-sombra-espessa: 0 2px 6px rgb(0 0 0 / 0.3), 0 32px 80px -16px rgb(0 0 0 / 0.6);
+  --sombra-1: 0 1px 2px rgb(0 0 0 / 0.3);
+  --sombra-2: 0 1px 2px rgb(0 0 0 / 0.25), 0 12px 32px -12px rgb(0 0 0 / 0.55);
+  --sombra-botao: inset 0 1px 0 rgb(255 255 255 / 0.35), 0 1px 2px rgb(0 0 0 / 0.3);
+  --veu: rgb(5 3 8 / 0.6);
+  --sombra-descola: 0 1px 2px rgb(0 0 0 / 0.45), 0 16px 40px -16px rgb(0 0 0 / 0.75);
+  color-scheme: dark;
+}
+.ui-casa .dark, .ui-casa .claro { color: var(--foreground); }
+
+/* A página inteira entra no tema (o fundo do overscroll também). */
+:root:has(.ui-casa) body {
+  background: var(--grao), var(--ambiente), var(--gradiente-fundo), var(--background);
+  background-attachment: fixed;
+  color: var(--foreground);
+  font-family: var(--sf);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: 0.003em;
+  font-synthesis: none;
+}
+
+@theme inline {
+  --font-sans: var(--sf);
+  --font-display: var(--display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ouro: var(--ouro-texto);
+  --color-ink-body: var(--ink-body);
+  --color-destaque: var(--destaque);
+  --color-destaque-suave: var(--destaque-suave);
+  --color-controle-sec: var(--controle-sec);
+  --color-controle-sec-hover: var(--controle-sec-hover);
+  --color-item-ativo: var(--item-ativo);
+  --color-item-hover: var(--item-hover);
+  --color-linha-sutil: var(--linha-sutil);
+  --color-detalhe: var(--detalhe);
+  --color-filete: var(--filete);
+  --color-hover-linha: var(--hover-linha);
+  --color-primary-hover: var(--primary-hover);
+  --color-amarelo: var(--amarelo);
+  --color-amarelo-tinta: var(--amarelo-tinta);
+  --color-marca-texto: var(--marca-texto);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-card: 16px;
+  --radius-controle: var(--r-controle);
+  --radius-controle-lg: var(--r-controle-lg);
+  --radius-painel: var(--r-painel);
+  --radius-painel-lg: var(--r-painel-lg);
+  --shadow-suave: var(--sombra-1);
+  --shadow-flutua: var(--sombra-2);
+  --shadow-botao: var(--sombra-botao);
+}
+
+/* ---------- Reset mínimo, só no escopo (e no que o Radix leva por portal) ---------- */
+@layer base {
+  :is(.ui-casa, :root:has(.ui-casa) body > :is([data-slot], [data-radix-popper-content-wrapper], [data-sonner-toaster])),
+  :is(.ui-casa, :root:has(.ui-casa) body > :is([data-slot], [data-radix-popper-content-wrapper])) :is(*, ::before, ::after) {
+    border: 0 solid;
+    box-sizing: border-box;
+  }
+  .ui-casa :where(h1, h2, h3, h4, h5, p, ul, ol, figure, blockquote, dl, dd) { margin: 0; }
+  .ui-casa :where(ul, ol) { list-style: none; padding: 0; }
+  .ui-casa :where(img, svg, video) { display: block; max-width: 100%; }
+  .ui-casa :where(a), :root:has(.ui-casa) body > [data-slot] :where(a) { color: inherit; text-decoration: none; }
+  .ui-casa :where(button, input, textarea, select) { margin: 0; padding: 0; background: transparent; font: inherit; color: inherit; }
+  .ui-casa :where(h1, h2, h3, h4) { text-wrap: balance; }
+  .ui-casa :where(p) { text-wrap: pretty; }
+  :is(.ui-casa, :root:has(.ui-casa) body > [data-slot]) * { border-color: var(--border); outline-color: color-mix(in srgb, var(--ring) 50%, transparent); }
+  /* O mesmo reset para um modal que leva por portal uma tela inteira da casa (a caixa de post do Fórum, T-025). */
+  .reset-casa :where(h1, h2, h3, h4, h5, p, ul, ol, figure) { margin: 0; }
+  .reset-casa :where(ul, ol) { list-style: none; padding: 0; }
+  .reset-casa :where(img, svg, video) { display: block; max-width: 100%; }
+  .reset-casa :where(button, input, textarea, select) { margin: 0; padding: 0; background: transparent; font: inherit; color: inherit; }
+}
+
+/* Cor de macro-área do Fórum (T-024): a tinta no claro, a viva no escuro (as tintas somem no fundo da noite). */
+.cor-area { color: var(--area-tinta); }
+.dark .cor-area, .ui-casa.dark .cor-area { color: var(--area-viva); }
+
+/* ---------- Componentes do sistema ---------- */
+@layer components {
+  /* Tipografia: uma escala. Sentient (--display) nos títulos e na leitura fora do Charlie; os eixos opsz e SOFT eram da
+     Fraunces e a Sentient os ignora. */
+  .t-display, .t-titulo, .t-subtitulo, .t-leitura, .t-destaque {
+    font-family: var(--display);
+    font-optical-sizing: auto;
+    font-variation-settings: "SOFT" 50;
+  }
+  .t-display { font-size: 1.75rem; line-height: 1.12; font-weight: 400; letter-spacing: -0.02em; }
+  .t-titulo { font-size: 1.375rem; line-height: 1.22; font-weight: 500; letter-spacing: -0.02em; }
+  .t-subtitulo { font-size: 1.0625rem; line-height: 1.35; font-weight: 600; letter-spacing: -0.01em; }
+  .t-card { font-size: 0.9375rem; line-height: 1.35; font-weight: 500; letter-spacing: -0.005em; }
+  .t-corpo { font-size: 0.9375rem; line-height: 1.6; color: var(--ink-body); }
+  .t-leitura { font-size: 1.125rem; line-height: 1.65; font-weight: 400; letter-spacing: 0; color: var(--ink-body); max-width: 68ch; }
+  .t-legenda { font-size: 0.8125rem; line-height: 1.4; color: var(--muted-foreground); }
+  .t-rotulo { font-size: 0.75rem; line-height: 1rem; font-weight: 600; color: var(--ink-body); } /* AA folgado (pedido 88) */
+  .t-destaque { font-style: italic; font-weight: 400; }
+  @media (min-width: 64rem) {
+    .t-display { font-size: 2.5rem; line-height: 1.1; }
+    .t-titulo { font-size: 1.75rem; line-height: 1.2; }
+    .t-subtitulo { font-size: 1.125rem; }
+    .t-leitura { font-size: 1.1875rem; }
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* Container e pilha */
+  .conteudo-casa { width: 100%; max-width: calc(var(--conteudo-max) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+  .pilha-pagina { display: flex; flex-direction: column; gap: var(--e-12); }
+  @media (min-width: 64rem) { .pilha-pagina { gap: var(--e-16); } }
+
+  /* Vidro: só no que flutua (navegação, barra de baixo, popover, modal). Conteúdo é opaco.
+     Aqui só a posição e a borda especular; o material vai fora de camada (abaixo), para vencer o
+     bg-popover/shadow/ring que o shadcn põe nos conteúdos de menu, modal e sheet. */
+  .vidro-casa, .vidro-casa-espesso, .vidro-casa-fino { position: relative; }
+  .vidro-casa::before, .vidro-casa-espesso::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-borda);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+  /* Superfície de conteúdo (pedido 88): opaca, mas descolada do fundo, com a borda especular no alto (o reflexo), o
+     filete interno e a sombra suave. Sem backdrop-filter: o conteúdo não desfoca (custo por quadro e leitura).
+     Painel de vidro (.painel-vidro): o mesmo acabamento, translúcido, para colunas e cartões laterais. */
+  /* O feed do Fórum deixou de ser painel (T-025, pedido 155): os cartões do original pousam direto no fundo. */
+  .superficie-casa, .painel-vidro {
+    position: relative;
+    border-radius: var(--r-painel);
+    box-shadow: var(--glass-realce), var(--sombra-descola);
+  }
+  .superficie-casa { background: var(--glass-lente), var(--card); }
+  .painel-vidro { background: var(--glass-lente), color-mix(in srgb, var(--card) 76%, transparent); }
+  .superficie-casa::before, .painel-vidro::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--glass-borda);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* Toque: área de 44 px sem engordar o desenho. */
+  .alvo { position: relative; }
+  @media (pointer: coarse) { .alvo::after { content: ""; position: absolute; inset: -4px; } }
+
+  /* Press com mola */
+  .pressionar { transition: transform var(--dur-base) var(--ease-mola); }
+  .pressionar:active { transform: scale(0.97); }
+
+  /* Ouro (noite): o mesmo da tipografia, para o CTA da Minha Casa. */
+  .ouro-arte {
+    color: #e3c88f;
+    background: linear-gradient(180deg, #f2d9a0 10%, #c89b58 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    padding-bottom: 0.06em;
+  }
+  .btn-ouro {
+    color: #2a1446;
+    background: linear-gradient(100deg, #8a6226 0%, #d9b56c 18%, #fff1c8 32%, #c99a4e 48%, #8a6226 62%, #e6c47e 80%, #a8793a 100%);
+    background-size: 220% 100%;
+    background-position: 0% 0;
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.55), inset 0 -2px 4px rgb(90 55 10 / 0.35), 0 10px 26px -12px rgb(201 163 91 / 0.7);
+    transition: background-position 600ms var(--ease-out), transform var(--dur-rapida) var(--ease-out);
+  }
+  .btn-ouro:hover { background-position: 100% 0; }
+
+  /* Marca por máscara: a forma (webp branco) recorta, a pintura vem por baixo. */
+  .marca-mascara {
+    display: inline-block;
+    -webkit-mask-size: contain; mask-size: contain;
+    -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+    -webkit-mask-position: center; mask-position: center;
+    background: currentColor;
+  }
+  .marca-ouro { background: linear-gradient(180deg, #f2d9a0 10%, #c89b58 95%); }
+
+  /* Ícone vivo: o hover vem do controle que o contém (a, button, label, [data-vivo]). */
+  .icone-vivo { flex-shrink: 0; transform-box: fill-box; transform-origin: center; transition: transform var(--dur-base) var(--ease-out), color var(--dur-rapida) var(--ease-out); }
+  .icone-vivo * { transform-box: fill-box; transform-origin: center; }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="tracar"] :is(path, line, polyline, polygon, circle, rect, ellipse)[pathLength] {
+    stroke-dasharray: 1 1;
+    animation: icone-tracar 560ms var(--ease-out) both;
+  }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="deslocar"] { transform: translateX(2px); }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="voltar"] { transform: translateX(-2px); }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="subir"] { transform: translateY(-1.5px); }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="girar"] { transform: rotate(60deg); transition-duration: var(--dur-painel); }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="balancar"] { animation: icone-balancar 520ms var(--ease-out); transform-origin: 50% 10%; }
+  :is(a, button, label, [data-vivo]):is(:hover, :focus-visible) .icone-vivo[data-anim="pulsar"] { animation: icone-pulsar 520ms var(--ease-mola); }
+
+  /* Kbd fora de controle */
+  .kbd-casa {
+    display: inline-flex; align-items: center; height: 20px; padding-inline: 6px; border-radius: 6px;
+    font: 500 11px/1 var(--sf); color: var(--muted-foreground); background: var(--controle-sec);
+  }
+
+  /* Entrada de bloco */
+  .entra { animation: entra var(--dur-entrada) var(--ease-out) both; }
+}
+
+@keyframes icone-tracar { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes icone-balancar {
+  0% { transform: rotate(0); } 30% { transform: rotate(12deg); } 60% { transform: rotate(-8deg); } 100% { transform: rotate(0); }
+}
+@keyframes icone-pulsar { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes entra { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Fora de camada de propósito: o globals.css tem `button { font: inherit; color: inherit }` e
+   `:focus-visible` sem camada, que venceriam qualquer utilitário. revert-layer devolve aos utilitários. */
+.ui-casa button, .ui-casa input, .ui-casa textarea, .ui-casa select,
+:root:has(.ui-casa) body > [data-slot] :is(button, input, textarea, select) { font: revert-layer; color: revert-layer; }
+.ui-casa a, :root:has(.ui-casa) body > [data-slot] a { color: revert-layer; }
+.ui-casa :focus-visible,
+:root:has(.ui-casa) body > [data-slot] :focus-visible,
+:root:has(.ui-casa) body > [data-radix-popper-content-wrapper] :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+/* Campo que já é o foco do painel (paleta ⌘K): sem anel. */
+[data-sem-anel]:focus-visible { outline: none !important; }
+
+/* Material do vidro (fora de camada). */
+.vidro-casa {
+  background: var(--glass-lente), var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-realce), var(--glass-sombra);
+}
+.vidro-casa-espesso {
+  background: var(--glass-lente), var(--glass-bg-espesso);
+  -webkit-backdrop-filter: blur(var(--glass-blur-espesso)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-espesso)) saturate(var(--glass-saturate));
+  box-shadow: var(--glass-realce), var(--glass-sombra-espessa);
+}
+.vidro-casa-fino {
+  background: var(--glass-lente), var(--glass-bg-fino);
+  -webkit-backdrop-filter: blur(var(--glass-blur-fino)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur-fino)) saturate(var(--glass-saturate));
+  /* o topo em vidro (pedido 88): reflexo no alto, filete embaixo e uma sombra curta que o descola do conteúdo */
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 var(--filete), 0 8px 24px -16px rgb(0 0 0 / 0.35);
+}
+
+/* Vidro leve (barra lateral em altura cheia, T-024, pedido 80): mais translúcido que o vidro de navegação, para o
+   fundo aparecer por trás; mesmo blur e mesma borda especular. */
+.vidro-casa.vidro-leve { background: var(--glass-lente), var(--glass-bg-leve); }
+@media (prefers-reduced-transparency: reduce) { .vidro-casa.vidro-leve { background: var(--glass-fallback); } }
+
+/* Sem vidro para quem pede menos transparência (ou sem backdrop-filter): superfície opaca. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .vidro-casa, .vidro-casa-espesso, .vidro-casa-fino { background: var(--glass-fallback); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .vidro-casa, .vidro-casa-espesso, .vidro-casa-fino {
+    background: var(--glass-fallback);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-casa *, .ui-casa *::before, .ui-casa *::after,
+  :root:has(.ui-casa) body > [data-slot], :root:has(.ui-casa) body > [data-slot] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .icone-vivo, .icone-vivo * { animation: none !important; transform: none !important; }
+  .pressionar:active { transform: none; }
+  .btn-ouro { transition: none; }
+}
+
+/* "Reduzir movimento" das Configurações (T-024): as mesmas regras do prefers-reduced-motion, ligadas por
+   <html data-movimento="reduzido">, que a casca põe a partir de "casa:movimento". Valem no app todo. */
+html[data-movimento="reduzido"] .ui-casa *,
+html[data-movimento="reduzido"] .ui-casa *::before,
+html[data-movimento="reduzido"] .ui-casa *::after,
+html[data-movimento="reduzido"] body > [data-slot],
+html[data-movimento="reduzido"] body > [data-slot] * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-movimento="reduzido"] .icone-vivo,
+html[data-movimento="reduzido"] .icone-vivo * { animation: none !important; transform: none !important; }
+html[data-movimento="reduzido"] .pressionar:active { transform: none; }
+html[data-movimento="reduzido"]:has(.ui-casa) { transition: none; }
+
+/* ---------- Uma cor por frente (T-024, pedido 80) ----------
+   Fórum: azul na maior parte (fundo, ações principais, brilhos) e nos detalhes (ativo, hover, foco, abas; pedido 86);
+   o roxo da casa fica só no topo. AA medido: branco no azul #2456c9 6,5:1; azul no fundo 5,9:1; texto apagado 5,4:1; no
+   escuro, o azul #7ea6ff 8,4:1 no preto e a tinta escura nele 7,6:1. */
+:root:has(.ui-casa[data-frente="forum"]:not(.dark)) {
+  --background: #f0f4fa; --foreground: #141a26; --card: #ffffff; --card-foreground: #141a26; --popover: #ffffff;
+  --popover-foreground: #141a26; --ink-body: rgb(20 26 38 / 0.8); --muted: #e6ecf5; --muted-foreground: #5a6478;
+  --primary: #2456c9; --primary-hover: #1d47a8; --primary-foreground: #ffffff;
+  --secondary: rgb(24 44 92 / 0.055); --accent: rgb(24 44 92 / 0.055);
+  --border: rgb(24 44 92 / 0.1); --input: rgb(24 44 92 / 0.16);
+  --controle-sec: rgb(24 44 92 / 0.055); --controle-sec-hover: rgb(24 44 92 / 0.09);
+  --item-ativo: rgb(36 86 201 / 0.1); --item-hover: rgb(24 44 92 / 0.045);
+  --linha-sutil: rgb(24 44 92 / 0.08); --filete: rgb(24 44 92 / 0.13); --hover-linha: rgb(24 44 92 / 0.03);
+  /* detalhes azuis (pedido 86; eram roxos no item 44): ativo, hover, foco, ícones de destaque, abas. AA: 5,9:1 */
+  --destaque: #2456c9; --destaque-suave: #e2eafb; --ring: #2456c9;
+  --glass-bg: rgb(255 255 255 / 0.8); --glass-bg-espesso: rgb(255 255 255 / 0.9); --glass-bg-fino: rgb(240 244 250 / 0.7);
+  --glass-bg-leve: rgb(255 255 255 / 0.5); --glass-fallback: rgb(250 251 253 / 0.98);
+  --ambiente: none;
+  --brilho-azul: 96 140 230;
+  --brilho-roxo-claro: 150 120 230;
+  --gradiente-fundo:
+    radial-gradient(70% 60% at 92% -8%, rgb(var(--brilho-azul) / 0.22) 0%, rgb(var(--brilho-azul) / 0.1) 38%, rgb(var(--brilho-azul) / 0.03) 68%, transparent 100%),
+    radial-gradient(56% 60% at 0% 40%, rgb(var(--brilho-roxo-claro) / 0.14) 0%, rgb(var(--brilho-roxo-claro) / 0.06) 40%, rgb(var(--brilho-roxo-claro) / 0.02) 70%, transparent 100%);
+  --mancha-vermelha: #2456c9; --mancha-amarela: #5b8def;
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0 0 0 -0.016'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+:root:has(.ui-casa.dark[data-frente="forum"]) {
+  --primary: #7ea6ff; --primary-hover: #9bbaff; --primary-foreground: #0b1530;
+  --destaque: #7ea6ff; --destaque-suave: rgb(126 166 255 / 0.16); --ring: #7ea6ff; --item-ativo: rgb(126 166 255 / 0.16);
+  --filete: rgb(255 255 255 / 0.12);
+  --detalhe: var(--destaque);
+  --brilho-roxo: 60 104 220;
+  --brilho-roxo-fundo: 112 72 208;
+  --brilho-ouro: 80 130 230;
+  --mancha-vermelha: #4f7fe8; --mancha-amarela: #7ea6ff;
+}
+/* No topo do Fórum, o que é da casa fica roxo: o menu das frentes e a bolinha (pedido 86). */
+.ui-casa[data-frente="forum"]:not(.dark) header {
+  --destaque: #6a4bc4; --ring: #6a4bc4; --item-ativo: rgb(42 20 70 / 0.07);
+  --primary: #2a1446; --primary-foreground: #f6f2ea;
+}
+.ui-casa.dark[data-frente="forum"] header {
+  --destaque: #a48bf0; --ring: #a48bf0; --item-ativo: rgb(141 112 240 / 0.2);
+  --primary: #6d4fd6; --primary-foreground: #ffffff;
+}
+
+/* Charlie: verde (a opção 2 da direção, a paleta "verde"), com o roxo nos detalhes; o gradiente do fundo puxa para o
+   menta e o lilás. A Ardósia fica guardada. */
+:root:has(.ui-casa[data-frente="charlie"][data-paleta="verde"]:not(.dark)) {
+  --brilho-rosa: 214 202 244;
+  --brilho-lilas: 186 228 204;
+  --brilho-pessego: 222 238 214;
+  --item-ativo: rgb(106 75 196 / 0.1);
+}
+
+/* Escala do Fórum (T-024, pedido 80): no desktop, o Fórum inteiro (conteúdo e menu) em 85% da escala da casa, para
+   conversar com o menu do topo ("como num monitor 2K"). É um zoom proporcional: fontes, ícones, avatares, paddings e
+   alturas encolhem juntos, e a hierarquia da escala da casa fica igual. Dentro do zoom, o topo e a altura da tela são
+   recompostos (--topo-h, --dvh-escala) para os stickys e as alturas cheias baterem com a tela de verdade.
+   Para mudar a escala, só este token. No celular, a escala é a normal. */
+:root:has(.ui-casa) { --escala-forum: 0.85; --dvh-escala: 1dvh; }
+@media (min-width: 48rem) {
+  .ui-casa[data-frente="forum"] :is(#conteudo, aside[data-menu-forum]) {
+    zoom: var(--escala-forum);
+    --topo-h: calc(64px / var(--escala-forum));
+    --dvh-escala: calc(1dvh / var(--escala-forum));
+  }
+}
+
+/* Grade do Fórum (T-025, pedido 155, tarefas 8 e 9): a do portal do original (agora.css §1.2), com a nossa barra no
+   lugar da estante. As contas são em px de TELA (--f-*): a grade do feed desfaz o zoom do Fórum (zoom 1/escala), para a
+   praça ter os 600 px do original; quem mora dentro do zoom (a barra, o menu do topo, a busca, as mensagens) lê as
+   cópias --fz-* (÷ escala). Cortes do original: 1120 e 1360 pela janela, 1560 ancorado.
+   - 1024–1359: a barra na moldura (quadro-l); a praça (até 600) centrada entre a barra e a moldura direita; sem faixa 3.
+   - 1360–1559 (modelo Facebook): faixa 3 = clamp(312, 19vw, 460) encostada na moldura direita; a praça centrada entre a
+     barra e a faixa 3, com vão de 32 dos dois lados.
+   - ≥ 1560 (ancorado): a praça no centro da tela; a barra termina e a faixa 3 começa a 64 px dela (a calha do IG). */
+@media (min-width: 64rem) {
+  .ui-casa[data-frente="forum"] {
+    --fz-rail: 80px;
+    --f-menu: calc(var(--fz-rail) * var(--escala-forum));
+    --f-vao: 32px;
+    --f-q: var(--quadro-l);
+    --f-ctx: 0px;
+    --f-ctx-x: calc(100vw - var(--f-q));
+    --f-esq: var(--f-q);
+    --f-l0: calc(var(--f-esq) + var(--f-menu) + var(--f-vao));
+    --f-r0: calc(100vw - var(--f-q));
+    --f-praca: min(600px, calc(var(--f-r0) - var(--f-l0)));
+    --f-praca-x: calc((var(--f-l0) + var(--f-r0) - var(--f-praca)) / 2);
+    --fz-esq: calc(var(--f-esq) / var(--escala-forum));
+    --fz-col: calc(var(--f-praca-x) / var(--escala-forum));
+    --fz-feed: calc(var(--f-praca) / var(--escala-forum));
+    --fz-eixo: calc((var(--f-praca-x) + var(--f-praca) / 2) / var(--escala-forum));
+    --rail-w: 0px;
+  }
+  .ui-casa[data-frente="forum"]:has([data-menu-forum="aberto"]) { --fz-rail: 324px; --rail-w: 0px; }
+  .ui-casa[data-frente="forum"] .forum-barra { left: var(--fz-esq); }
+  .ui-casa[data-frente="forum"] #conteudo { max-width: none; margin: 0; padding-inline: 0; }
+  .ui-casa[data-frente="forum"] .forum-grade {
+    justify-content: start; margin-left: var(--f-praca-x);
+    grid-template-columns: var(--f-praca); column-gap: 0;
+  }
+  .ui-casa[data-frente="forum"] .forum-coluna { margin-left: var(--fz-col); margin-right: 0; max-width: var(--fz-feed); }
+  .ui-casa[data-frente="forum"] .forum-largo {
+    margin-left: var(--fz-col); margin-right: 0;
+    width: min(1120px, calc((100vw - var(--f-praca-x) - var(--f-q)) / var(--escala-forum)));
+  }
+  .ui-casa[data-frente="forum"] header nav[aria-label="Frentes"] {
+    position: absolute; left: calc(var(--fz-eixo) * var(--escala-forum)); transform: translateX(-50%);
+  }
+}
+@media (min-width: 85rem) {
+  .ui-casa[data-frente="forum"] {
+    --f-ctx: clamp(312px, 19vw, 460px);
+    --f-ctx-x: calc(100vw - var(--f-q) - var(--f-ctx));
+    --f-r0: calc(var(--f-ctx-x) - var(--f-vao));
+  }
+  .ui-casa[data-frente="forum"] .forum-grade {
+    grid-template-columns: var(--f-praca) var(--f-ctx);
+    column-gap: calc(var(--f-ctx-x) - var(--f-praca-x) - var(--f-praca));
+  }
+  .ui-casa[data-frente="forum"] .forum-largo { width: calc((var(--f-ctx-x) + var(--f-ctx) - var(--f-praca-x)) / var(--escala-forum)); }
+}
+@media (min-width: 97.5rem) {
+  .ui-casa[data-frente="forum"] {
+    --f-praca: 600px;
+    --f-praca-x: calc(50vw - 300px);
+    --f-ctx-x: calc(50vw + 364px);
+    --f-esq: calc(50vw - 364px - var(--f-menu));
+  }
+  /* A marca acompanha a borda da barra do Fórum quando o feed se ancora no centro. */
+  .ui-casa[data-frente="forum"] .topo-marca { transform: translateX(calc(var(--f-esq) - var(--quadro-l))); }
+}
+/* O cartão do Fórum (T-025, pedido 155): o do original (agora.css:2041-2073): sem borda, raio 12, a sombra leve e, só
+   com ponteiro fino, a sombra do hover com 1 px de subida. No escuro, a sombra vira anel. Os três primeiros entram em
+   cascata (200 ms, passo de 40). */
+.cartao-forum {
+  background: var(--card); border-radius: 12px;
+  box-shadow: 0 1px 2px rgb(28 32 37 / 0.04), 0 8px 24px rgb(28 32 37 / 0.05);
+  transition: box-shadow 200ms var(--ease-out), transform 200ms var(--ease-out);
+}
+.dark .cartao-forum { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06); }
+@media (hover: hover) and (pointer: fine) {
+  .cartao-forum[data-clicavel]:not(.card-j):hover { box-shadow: 0 2px 4px rgb(28 32 37 / 0.05), 0 14px 36px rgb(28 32 37 / 0.08); transform: translateY(-1px); }
+  .dark .cartao-forum[data-clicavel]:not(.card-j):hover { box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), 0 14px 36px rgb(0 0 0 / 0.4); }
+  .cartao-forum.card-j[data-clicavel]:hover { transform: translateY(-1px); }
+  .cartao-forum[data-clicavel]:active { transform: scale(0.995); }
+}
+/* ── O card do Figma (T-040, §379): o card de pensamento do Charlie e o card de post do Fórum ──────────────────────
+   Medidas do quadro no Figma (q49/q50, nós 1:1935 e 1:1968; dump em arquivo-local/(dump do Figma)
+   2026-10-23/arquivo.json), num card de 808 px: raio 36, o papel #fafafa a 92% com desfoque 32 e o fio branco de 2
+   (centrado), a sombra em quatro camadas; a capa recuada 20 da borda, raio 32, 768 × 388; o título na Sentient 500,
+   32/40, tracking −0,96 (−0,03em), #151414, recuado 36 da borda e 32 abaixo da capa; o rodapé 32 abaixo do título:
+   ícones lucide de 26 (traço 2,17), 8 entre o ícone e o número, 24 entre os grupos, o número 700 de 20/26,46 (o apoio
+   a 64% da tinta com o ícone verde #26cb73; os outros a 42%, o ícone a 82%); 36 de respiro embaixo.
+   Tudo é multiplicado por --k (a largura do card ÷ 808): 0,7125 no feed do Fórum no computador (576 px), 0,625 nos
+   cards da Biblioteca e no Fórum do celular (o piso para o rodapé não passar de 12,5 px). */
+.card-j {
+  --k: 0.625;
+  --u: calc(var(--k) * 1px);
+  --j-tinta: 21 20 20;
+  --j-verde: var(--apoio-icone, #26cb73);
+  border-radius: calc(36 * var(--u));
+  background: color-mix(in srgb, #fafafa 92%, transparent);
+  -webkit-backdrop-filter: blur(calc(32 * var(--u)));
+  backdrop-filter: blur(calc(32 * var(--u)));
+  box-shadow:
+    inset 0 0 0 1px #fff,
+    0 0 0 1px #fff,
+    calc(13 * var(--u)) calc(23 * var(--u)) calc(59 * var(--u)) rgb(0 0 0 / 0.05),
+    calc(53 * var(--u)) calc(93 * var(--u)) calc(107 * var(--u)) rgb(0 0 0 / 0.05),
+    calc(120 * var(--u)) calc(208 * var(--u)) calc(144 * var(--u)) rgb(0 0 0 / 0.03),
+    calc(213 * var(--u)) calc(371 * var(--u)) calc(171 * var(--u)) rgb(0 0 0 / 0.01);
+}
+.dark .card-j {
+  --j-tinta: 245 242 236;
+  --j-verde: #4ade80;
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06), 0 0 0 1px rgb(255 255 255 / 0.06), calc(13 * var(--u)) calc(23 * var(--u)) calc(59 * var(--u)) rgb(0 0 0 / 0.35);
+}
+.card-j-capa { margin: calc(20 * var(--u)) calc(20 * var(--u)) 0; border-radius: calc(32 * var(--u)); overflow: hidden; aspect-ratio: 768 / 388; }
+.card-j-corpo { padding: calc(32 * var(--u)) calc(36 * var(--u)) calc(36 * var(--u)); }
+.card-j-titulo { font-family: var(--display); font-weight: 500; font-size: calc(32 * var(--u)); line-height: 1.25; letter-spacing: -0.03em; color: rgb(var(--j-tinta)); text-wrap: pretty; }
+.card-j-rodape { display: flex; flex-wrap: wrap; align-items: center; letter-spacing: 0; white-space: nowrap; column-gap: calc(24 * var(--u)); row-gap: calc(8 * var(--u)); font-size: calc(20 * var(--u)); line-height: 1.323; font-weight: 700; color: rgb(var(--j-tinta) / 0.42); font-variant-numeric: tabular-nums; }
+.card-j-rodape > * { display: inline-flex; align-items: center; gap: calc(8 * var(--u)); }
+.card-j-rodape svg { width: calc(26 * var(--u)); height: calc(26 * var(--u)); flex: none; color: rgb(var(--j-tinta) / 0.82); }
+.card-j-rodape .card-j-apoio { color: rgb(var(--j-tinta) / 0.64); }
+.card-j-rodape .card-j-apoio svg { color: var(--j-verde); }
+
+/* O campo de resposta do Figma (§379; Figma q49/q50, Frame 142): medidas do quadro × --k. O texto digitado fica
+   em 16 px no mínimo (abaixo disso o Safari do iPhone dá zoom no campo); o placeholder segue o peso dela (600). */
+.campo-j { --k: 0.625; --u: calc(var(--k) * 1px); --j-tinta: 21 20 20; display: flex; align-items: flex-end; gap: calc(19 * var(--u)); cursor: auto; }
+.dark .campo-j { --j-tinta: 245 242 236; }
+.card-j .campo-j { --k: inherit; }
+.campo-j.campo-j-pequeno, .card-j .campo-j.campo-j-pequeno { --k: 0.5; }
+.campo-j-avatar { display: inline-flex; flex: none; border-radius: 9999px; box-shadow: 0 0 0 calc(4.31 * var(--u)) rgb(0 0 0 / 0.12); }
+.campo-j-avatar > * { width: calc(68 * var(--u)) !important; height: calc(68 * var(--u)) !important; }
+.campo-j-avatar > * > *, .campo-j-avatar img, .campo-j-avatar svg { width: 100% !important; height: 100% !important; }
+.campo-j-pilula { position: relative; display: flex; align-items: flex-end; min-height: calc(68 * var(--u)); border-radius: calc(36 * var(--u)); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12); transition: box-shadow 160ms cubic-bezier(0.2064, 0.8963, 0.43, 1); }
+.dark .campo-j-pilula { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+.campo-j-pilula:focus-within { box-shadow: inset 0 0 0 1px var(--ring), 0 0 0 3px color-mix(in srgb, var(--ring) 15%, transparent); }
+.campo-j-texto { display: block; flex: 1; min-width: 0; resize: none; overflow-y: auto; text-overflow: ellipsis; background: transparent; outline: none; border: 0;
+  padding: calc((68 * var(--u) - 1.45em) / 2) 0 calc((68 * var(--u) - 1.45em) / 2) calc(26 * var(--u));
+  font-size: max(calc(18 * var(--u)), 16px); line-height: 1.45; color: var(--foreground); }
+.campo-j-texto[data-vazio] { white-space: nowrap; overflow: hidden; }
+.campo-j-texto::placeholder { font-size: max(calc(18 * var(--u)), 14px); font-weight: 600; letter-spacing: -0.02em; color: rgb(var(--j-tinta) / 0.32); }
+.campo-j-acoes { display: flex; flex: none; align-items: center; gap: calc(12 * var(--u)); height: calc(68 * var(--u)); padding: 0 calc(23.5 * var(--u)) 0 calc(12 * var(--u)); }
+.campo-j-clipe { display: inline-grid; place-items: center; width: calc(26 * var(--u)); height: calc(26 * var(--u)); color: rgb(0 0 0 / 0.42); border-radius: 9999px; transition: color 160ms; }
+.dark .campo-j-clipe { color: rgb(255 255 255 / 0.5); }
+.campo-j-clipe:hover { color: rgb(var(--j-tinta) / 0.82); }
+.campo-j-clipe svg { width: 100%; height: 100%; stroke-width: 2; }
+.campo-j-gif { display: inline-flex; align-items: center; justify-content: center; width: max(calc(62.5 * var(--u)), 40px); height: max(calc(30 * var(--u)), 22px); border-radius: calc(25.6 * var(--u));
+  background: rgb(0 0 0 / 0.08); box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08); font-family: var(--sf); font-weight: 500; font-size: max(calc(15.31 * var(--u)), 11px); letter-spacing: 0.01em; line-height: 1; color: rgb(0 0 0 / 0.42); transition: background 160ms, color 160ms; }
+.dark .campo-j-gif { background: rgb(255 255 255 / 0.1); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1); color: rgb(255 255 255 / 0.6); }
+.campo-j-gif:hover { color: rgb(var(--j-tinta) / 0.82); }
+.campo-j-gif-on { background: var(--destaque); color: var(--background); box-shadow: none; }
+.campo-j-enviar { display: inline-grid; place-items: center; width: max(calc(40 * var(--u)), 28px); height: max(calc(40 * var(--u)), 28px); margin-right: calc(-8 * var(--u)); border-radius: 9999px; background: var(--destaque); color: var(--background);
+  animation: campo-j-enviar 180ms var(--ease-out) both; }
+.campo-j-enviar svg { width: 58%; height: 58%; stroke-width: 2.25; }
+@keyframes campo-j-enviar { from { opacity: 0; transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .campo-j-enviar { animation: none; } }
+.campo-j-anexo { display: flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; margin: 0 0 8px; padding: 4px 6px 4px 10px; border-radius: 9999px; background: rgb(var(--j-tinta) / 0.06); font-size: 13px; color: rgb(var(--j-tinta) / 0.72); }
+.campo-j-anexo svg { width: 14px; height: 14px; flex: none; }
+.campo-j-anexo-x { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 9999px; }
+.campo-j-anexo-x:hover { background: rgb(var(--j-tinta) / 0.08); }
+
+/* §379: o card do post no card do Figma (.card-j dá o papel, o raio, o fio e a sombra); aqui o k e o respiro:
+   32 × k em cima, 36 × k dos lados (o texto recuado como o título dela), 20 × k embaixo (a faixa das ações já tem 44) */
+.cartao-forum.card-j { --k: 0.625; padding: calc(32 * var(--u)) calc(36 * var(--u)) calc(20 * var(--u)); }
+@media (min-width: 821px) { .cartao-forum.card-j { --k: 0.7125; } }
+.fio-j { margin-inline: calc(-36 * var(--u)); padding-inline: calc(36 * var(--u)); }
+.sangra-j { margin-inline: calc(-16 * var(--u)); border-radius: calc(32 * var(--u)); overflow: hidden; }
+.cartao-forum-contadores { min-height: 40px; margin-top: calc(32 * var(--u) - (40px - 26 * var(--u)) / 2); }
+@media (min-width: 821px) { .cartao-forum-contadores { min-height: 44px; margin-top: calc(32 * var(--u) - (44px - 26 * var(--u)) / 2); } }
+@keyframes cartao-forum-entra { from { opacity: 0; transform: translateY(6px); } }
+.lista-forum > .cartao-forum:nth-child(-n + 3) { animation: cartao-forum-entra 200ms var(--ease-out) both; }
+.lista-forum > .cartao-forum:nth-child(2) { animation-delay: 40ms; }
+.lista-forum > .cartao-forum:nth-child(3) { animation-delay: 80ms; }
+@media (prefers-reduced-motion: reduce) {
+  .cartao-forum, .lista-forum > .cartao-forum { animation: none; transition: none; }
+  .cartao-forum[data-clicavel]:hover, .cartao-forum[data-clicavel]:active { transform: none; }
+}
+/* A caixa de post abre com o conteúdo entrando (agora-r3.css:975-989): 200 ms, 6 px; a altura salta. */
+@keyframes caixa-abre { from { opacity: 0; transform: translateY(6px); } }
+/* O pulso do Apoiar (BotaoApoiar.jsx; agora.css:3851-3892): 1 → 0,86 → 1 em 260 ms. */
+@keyframes apoio-pulso { 40% { transform: scale(0.86); } }
+.apoio-pulso { animation: apoio-pulso 260ms var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .apoio-pulso { animation: none; } }
+html[data-movimento="reduzido"] .apoio-pulso { animation: none; }
+html[data-movimento="reduzido"] .lista-forum > .cartao-forum { animation: none; }
+/* A grade do feed sai do zoom do Fórum: medidas do original em px de tela. */
+@media (min-width: 48rem) {
+  .ui-casa[data-frente="forum"] .forum-grade { zoom: calc(1 / var(--escala-forum)); --topo-h: 64px; --dvh-escala: 1dvh; }
+}
+
+/* Topo do Charlie (pedido 120): transparente, como o do Fórum sem a faixa; só os itens sobre a página. Depois de
+   rolar, um véu muito leve: a cor do fundo descendo para o nada, com um blur curto que some no pé (sem fio, sem
+   sombra), para o texto que passa por baixo não brigar com o menu. */
+.topo-veu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  /* T-040 (§337): com conteúdo passando por baixo, o topo ganha fundo de vidro de verdade (o véu em degradê deixava o
+     título e o Salvar/Concluir aparecerem atrás do menu); um fio de 1 px no pé separa da página. */
+  background: color-mix(in oklab, var(--background) 82%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  backdrop-filter: blur(20px) saturate(150%);
+  box-shadow: inset 0 -1px 0 var(--linha-sutil);
+}
+@media (prefers-reduced-transparency: reduce) { .topo-veu::before { background: var(--background); -webkit-mask-image: none; mask-image: none; } }
+/* A casa do topo na coluna dos ícones da barra do Charlie (barra a 8 px, miolo de 8, ícone a 11): o centro do símbolo
+   cai no centro dos ícones, como no Fórum. */
+@media (min-width: 48rem) {
+  .ui-casa[data-frente="charlie"][data-rail] [data-topo-linha] { padding-left: 20px; }
+}
+
+/* Rail local (Charlie): o conteúdo abre espaço conforme o rail está aberto ou recolhido. */
+.ui-casa { --rail-w: 80px; }
+.ui-casa:has([data-rail-estado="aberto"]) { --rail-w: 264px; }
+/* Charlie: a barra aberta tem 288 (o botão de recolher na linha do primeiro item, T-025 pedido 156) */
+.ui-casa[data-frente="charlie"]:has([data-rail-estado="aberto"]) { --rail-w: 304px; }
+/* Menu do Fórum: rail de ícones até 1023; de 1024 em diante, aberto (272 + folgas) ou recolhido. */
+@media (min-width: 64rem) { .ui-casa:has([data-menu-forum="aberto"]) { --rail-w: calc(288px * var(--escala-forum)); } }
+
+/* Crossfade de tema ao trocar de frente: os tokens de cor registrados interpolam no :root
+   quando o `.dark` da casca entra ou sai; a navegação não se mexe. */
+@property --background { syntax: "<color>"; inherits: true; initial-value: #f6f2ea; }
+@property --foreground { syntax: "<color>"; inherits: true; initial-value: #1f1828; }
+@property --ink-body { syntax: "<color>"; inherits: true; initial-value: #1f1828; }
+@property --card { syntax: "<color>"; inherits: true; initial-value: #fffdf9; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #eee8dc; }
+@property --muted-foreground { syntax: "<color>"; inherits: true; initial-value: #675f72; }
+@property --primary { syntax: "<color>"; inherits: true; initial-value: #2a1446; }
+@property --primary-foreground { syntax: "<color>"; inherits: true; initial-value: #f6f2ea; }
+@property --destaque { syntax: "<color>"; inherits: true; initial-value: #6a4bc4; }
+@property --controle-sec { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --item-ativo { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --linha-sutil { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glass-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --glass-bg-fino { syntax: "<color>"; inherits: true; initial-value: transparent; }
+:root:has(.ui-casa) {
+  transition: --background 480ms var(--ease-out), --foreground 480ms var(--ease-out), --ink-body 480ms var(--ease-out),
+    --card 480ms var(--ease-out), --muted 480ms var(--ease-out), --muted-foreground 480ms var(--ease-out),
+    --primary 480ms var(--ease-out), --primary-foreground 480ms var(--ease-out), --destaque 480ms var(--ease-out),
+    --controle-sec 480ms var(--ease-out), --item-ativo 480ms var(--ease-out), --linha-sutil 480ms var(--ease-out),
+    --glass-bg 480ms var(--ease-out), --glass-bg-fino 480ms var(--ease-out);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:has(.ui-casa) { transition: none; }
+}
+
+/* ==========================================================================================
+   Cor do Charlie em teste (log §28, T-005). Escopo: só onde a casca do Charlie (ou a página
+   /direcao/charlie/cor) põe `data-paleta` no `.ui-casa`; Fórum, Perfil e Início nunca têm o atributo.
+   Os hex espelham src/components/casa/paletas.ts. A noite da casa acima não muda: a noite de cada
+   paleta é um `.dark[data-paleta]` por cima dela. Nenhuma paleta está aprovada.
+   ========================================================================================== */
+
+/* Padrões do amarelo e das manchas para as paletas que já existiam (casa e capa). */
+:root:has(.ui-casa) {
+  --amarelo: #d4a514;
+  --amarelo-tinta: #7e5f26;
+  /* Ponto de live das transmissões (T-024). */
+  --ao-vivo: #f0443a;
+  --ao-vivo-rgb: 240 68 58;
+  --marca-texto: rgb(250 214 92 / 0.55);
+  --mancha-vermelha: #6a4bc4;
+  /* Sem a luz dourada no app inteiro (pedidos 116 e 128): a segunda mancha fica no roxo quase noite das Aulas. */
+  --mancha-amarela: #2a1f52;
+}
+:root:has(.ui-casa[data-acento="capa"]) { --mancha-vermelha: #c15944; }
+/* Aulas (pedido 116): sem o dourado. As duas manchas ficam num roxo sutil, quase noite, e o resto é escuro. */
+:root:has(.ui-casa[data-frente="explorar"]) { --mancha-vermelha: #4b3696; --mancha-amarela: #2a1f52; }
+
+/* Dia: o que é comum às paletas novas (neutros sem amarelo, vidro branco, sombra de tinta neutra). */
+:root:has(.ui-casa:not(.dark):is([data-paleta="poltrona"], [data-paleta="tijolo"], [data-paleta="carmim"], [data-paleta="sistema"], [data-paleta="sombra"], [data-paleta="ardosia"], [data-paleta="verde"])) {
+  --card: #ffffff;
+  --popover: #ffffff;
+  --primary-foreground: #ffffff;
+  --secondary: rgb(28 28 30 / 0.055);
+  --accent: rgb(28 28 30 / 0.055);
+  --border: rgb(28 28 30 / 0.1);
+  --input: rgb(28 28 30 / 0.16);
+  --controle-sec: rgb(28 28 30 / 0.055);
+  --controle-sec-hover: rgb(28 28 30 / 0.09);
+  --item-ativo: rgb(28 28 30 / 0.07);
+  --item-hover: rgb(28 28 30 / 0.045);
+  --linha-sutil: rgb(28 28 30 / 0.08);
+  --ambiente: none;
+  --glass-bg: rgb(255 255 255 / 0.8);
+  --glass-bg-leve: rgb(255 255 255 / 0.45);
+  --glass-bg-espesso: rgb(255 255 255 / 0.9);
+  --glass-bg-fino: rgb(255 255 255 / 0.62);
+  --glass-fallback: rgb(252 252 252 / 0.98);
+  --glass-borda: linear-gradient(170deg, #fff 0%, rgb(28 28 30 / 0.08) 40%, rgb(28 28 30 / 0.06) 70%, rgb(28 28 30 / 0.12) 100%);
+  --glass-realce: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 -1px 0 rgb(28 28 30 / 0.04);
+  --glass-sombra: 0 1px 2px rgb(28 28 30 / 0.06), 0 12px 32px -10px rgb(28 28 30 / 0.16);
+  --glass-sombra-espessa: 0 2px 6px rgb(28 28 30 / 0.08), 0 32px 80px -20px rgb(28 28 30 / 0.26);
+  --sombra-1: 0 1px 2px rgb(28 28 30 / 0.06);
+  --sombra-2: 0 1px 2px rgb(28 28 30 / 0.05), 0 8px 24px -12px rgb(28 28 30 / 0.18);
+  --sombra-botao: inset 0 1px 0 rgb(255 255 255 / 0.18), 0 1px 2px rgb(28 28 30 / 0.22);
+  --veu: rgb(28 28 30 / 0.22);
+}
+
+/* Poltrona: tomate da luz da poltrona + ocre do livro, branco quente-neutro. */
+:root:has(.ui-casa[data-paleta="poltrona"]:not(.dark)) {
+  --background: #f7f7f5; --foreground: #1c1b1a; --card-foreground: #1c1b1a; --popover-foreground: #1c1b1a;
+  --secondary-foreground: #1c1b1a; --accent-foreground: #1c1b1a; --ink-body: rgb(28 27 26 / 0.78);
+  --muted: #efeeeb; --muted-foreground: #6b6762;
+  --primary: #b8472f; --primary-hover: #a33c27; --destaque: #a9402b; --destaque-suave: #f8e6e1; --ring: #a9402b;
+  --destructive: #a3195b; --ouro-texto: #7a5f1e;
+  --amarelo: #c9a94e; --amarelo-tinta: #7a5f1e; --marca-texto: #f1e2ac; --progresso: #c9a94e;
+  --mancha-vermelha: #c7614b; --mancha-amarela: #c9a94e;
+}
+/* Tijolo: meio-tom literal da poltrona + mostarda, branco neutro. */
+:root:has(.ui-casa[data-paleta="tijolo"]:not(.dark)) {
+  --background: #f4f4f2; --foreground: #1e1d1b; --card-foreground: #1e1d1b; --popover-foreground: #1e1d1b;
+  --secondary-foreground: #1e1d1b; --accent-foreground: #1e1d1b; --ink-body: rgb(30 29 27 / 0.78);
+  --muted: #ececea; --muted-foreground: #66635e;
+  --primary: #a44d3e; --primary-hover: #8e3f32; --destaque: #9a4537; --destaque-suave: #f3e4e0; --ring: #9a4537;
+  --destructive: #a3195b; --ouro-texto: #7c5a10;
+  --amarelo: #d6a532; --amarelo-tinta: #7c5a10; --marca-texto: #f4dd9c; --progresso: #d6a532;
+  --mancha-vermelha: #a44d3e; --mancha-amarela: #d6a532;
+}
+/* Carmim: carmim profundo + manteiga, branco frio. */
+:root:has(.ui-casa[data-paleta="carmim"]:not(.dark)) {
+  --background: #f2f3f4; --foreground: #1b1d20; --card-foreground: #1b1d20; --popover-foreground: #1b1d20;
+  --secondary-foreground: #1b1d20; --accent-foreground: #1b1d20; --ink-body: rgb(27 29 32 / 0.78);
+  --muted: #e9ebed; --muted-foreground: #62666c;
+  --primary: #9b2c2c; --primary-hover: #85232a; --destaque: #9b2c2c; --destaque-suave: #f4e3e3; --ring: #9b2c2c;
+  --destructive: #8a1f6b; --ouro-texto: #76590f;
+  --amarelo: #f1d67e; --amarelo-tinta: #76590f; --marca-texto: #f7e6a8; --progresso: #e2bf52;
+  --mancha-vermelha: #9b2c2c; --mancha-amarela: #f1d67e;
+}
+/* Sistema: o cinza da Apple + tomate vivo + ocre claro do livro. */
+:root:has(.ui-casa[data-paleta="sistema"]:not(.dark)) {
+  --background: #f5f5f7; --foreground: #1d1d1f; --card-foreground: #1d1d1f; --popover-foreground: #1d1d1f;
+  --secondary-foreground: #1d1d1f; --accent-foreground: #1d1d1f; --ink-body: rgb(29 29 31 / 0.78);
+  --muted: #ededf0; --muted-foreground: #6e6e73;
+  --primary: #ba3f2a; --primary-hover: #a23522; --destaque: #b13a26; --destaque-suave: #fbe8e4; --ring: #b13a26;
+  --destructive: #a3195b; --ouro-texto: #7a5f1e;
+  --amarelo: #cfb352; --amarelo-tinta: #7a5f1e; --marca-texto: #f2e4b0; --progresso: #cfb352;
+  --mancha-vermelha: #c7614b; --mancha-amarela: #cfb352;
+}
+/* Sombra: a sombra da poltrona (quase vinho) + ocre do livro. */
+:root:has(.ui-casa[data-paleta="sombra"]:not(.dark)) {
+  --background: #f5f5f3; --foreground: #1d1c1a; --card-foreground: #1d1c1a; --popover-foreground: #1d1c1a;
+  --secondary-foreground: #1d1c1a; --accent-foreground: #1d1c1a; --ink-body: rgb(29 28 26 / 0.78);
+  --muted: #ececea; --muted-foreground: #67645f;
+  --primary: #8e3b2e; --primary-hover: #7a3227; --destaque: #8e3b2e; --destaque-suave: #f1e3e0; --ring: #8e3b2e;
+  --destructive: #a3195b; --ouro-texto: #74591b;
+  --amarelo: #c4a851; --amarelo-tinta: #74591b; --marca-texto: #eedfaa; --progresso: #c4a851;
+  --mancha-vermelha: #8e3b2e; --mancha-amarela: #c4a851;
+}
+
+/* Fundo claro do Charlie (T-024, pedido 62, ref 02 em modulos/home/referencias/2026-10-13-fundo-gradiente/):
+   um gradiente suave de rosa, lilás e pêssego por baixo do fundo vivo e dos cartões brancos. Vale para
+   qualquer paleta (não escolhe paleta nenhuma); só some no escuro. Cores em tokens, intensidade baixa. */
+:root:has(.ui-casa[data-frente="charlie"]:not(.dark)) {
+  --brilho-rosa: 238 176 210;
+  --brilho-lilas: 196 178 238;
+  --brilho-pessego: 248 196 168;
+  --grao: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.07 0 0 0 -0.016'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --gradiente-fundo:
+    radial-gradient(72% 62% at 88% -6%, rgb(var(--brilho-rosa) / 0.5) 0%, rgb(var(--brilho-rosa) / 0.26) 36%, rgb(var(--brilho-rosa) / 0.08) 66%, transparent 100%),
+    radial-gradient(58% 66% at 0% 34%, rgb(var(--brilho-lilas) / 0.42) 0%, rgb(var(--brilho-lilas) / 0.2) 38%, rgb(var(--brilho-lilas) / 0.06) 68%, transparent 100%),
+    radial-gradient(70% 56% at 52% 108%, rgb(var(--brilho-pessego) / 0.46) 0%, rgb(var(--brilho-pessego) / 0.22) 38%, rgb(var(--brilho-pessego) / 0.07) 68%, transparent 100%);
+}
+/* Na Ardósia, o gradiente puxa para o lilás-azulado e o azul, com o pêssego leve (T-024, pedido 71). */
+:root:has(.ui-casa[data-frente="charlie"][data-paleta="ardosia"]:not(.dark)) {
+  --brilho-rosa: 204 198 242;
+  --brilho-lilas: 178 196 244;
+  --brilho-pessego: 246 214 202;
+}
+
+/* Ardósia (T-024, pedido 71, opção 1 da direção; a padrão do Charlie): o vermelho do Tijolo na ação, a maior parte em
+   preto e branco, e um azul de apoio (o roxo da casa puxado para o índigo/ardósia) nos detalhes: links, foco, selos,
+   progresso, item ativo e o marca-texto, no lugar do dourado e do roxo. Cinzas e fundo azulados. AA medido: tinta
+   15,7:1 no fundo; texto apagado 5,5:1; azul 6,3:1 (texto) e 7,1:1 (branco sobre ele); branco no vermelho 5,7:1. */
+:root:has(.ui-casa[data-paleta="ardosia"]:not(.dark)) {
+  --background: #eef1f6; --foreground: #141821; --card-foreground: #141821; --popover-foreground: #141821;
+  --secondary-foreground: #141821; --accent-foreground: #141821; --ink-body: rgb(20 24 33 / 0.8);
+  --muted: #e6eaf1; --muted-foreground: #586174;
+  --secondary: rgb(24 36 72 / 0.055); --accent: rgb(24 36 72 / 0.055);
+  --border: rgb(24 36 72 / 0.11); --input: rgb(24 36 72 / 0.17);
+  --controle-sec: rgb(24 36 72 / 0.055); --controle-sec-hover: rgb(24 36 72 / 0.09);
+  --item-ativo: rgb(61 79 176 / 0.1); --item-hover: rgb(24 36 72 / 0.045); --linha-sutil: rgb(24 36 72 / 0.09);
+  --filete: rgb(24 36 72 / 0.14); --hover-linha: rgb(24 36 72 / 0.03);
+  --primary: #a44d3e; --primary-hover: #8e3f32;
+  --destaque: #3d4fb0; --destaque-suave: #e3e7f8; --ring: #3d4fb0;
+  --destructive: #a3195b; --ouro-texto: #2f3e94;
+  --amarelo: #3d4fb0; --amarelo-tinta: #2f3e94; --marca-texto: #dbe2ff; --progresso: #3d4fb0;
+  --mancha-vermelha: #a44d3e; --mancha-amarela: #3d4fb0;
+  --glass-borda: linear-gradient(170deg, #fff 0%, rgb(24 36 72 / 0.08) 40%, rgb(24 36 72 / 0.06) 70%, rgb(24 36 72 / 0.12) 100%);
+  --sombra-1: 0 1px 2px rgb(24 36 72 / 0.07);
+  --sombra-2: 0 1px 2px rgb(24 36 72 / 0.06), 0 8px 24px -12px rgb(24 36 72 / 0.2);
+  /* o gradiente do fundo (item 3) vira lilás-azulado e azul, com o pêssego bem leve */
+  --brilho-rosa: 204 198 242;
+  --brilho-lilas: 178 196 244;
+  --brilho-pessego: 246 214 202;
+}
+/* Verde (opção 2 da direção, PRONTA E NÃO APLICADA): o verde de ação do Charlie original (#16a34a, aprofundado para AA:
+   branco sobre #15803d = 5,0:1) com o roxo da casa nos detalhes. Para usar: PALETA_PADRAO = "verde" em paletas.ts. */
+:root:has(.ui-casa[data-paleta="verde"]:not(.dark)) {
+  --background: #f3f4f2; --foreground: #171a18; --card-foreground: #171a18; --popover-foreground: #171a18;
+  --secondary-foreground: #171a18; --accent-foreground: #171a18; --ink-body: rgb(23 26 24 / 0.8);
+  --muted: #eaece9; --muted-foreground: #5d635f;
+  --primary: #15803d; --primary-hover: #116a32;
+  --destaque: #6a4bc4; --destaque-suave: #ebe4f6; --ring: #6a4bc4;
+  --destructive: #a3195b; --ouro-texto: #553a9e;
+  --amarelo: #6a4bc4; --amarelo-tinta: #553a9e; --marca-texto: #e6dcfa; --progresso: #15803d;
+  --mancha-vermelha: #15803d; --mancha-amarela: #3fae7a;
+}
+:root:has(.ui-casa.dark[data-paleta="ardosia"]) {
+  --primary: #a44d3e; --primary-hover: #b55a4a; --destaque: #94a3f5; --destaque-suave: rgb(148 163 245 / 0.16); --ring: #94a3f5;
+  --destructive: #f07ba6; --ouro-texto: #b3bef8;
+  --amarelo: #94a3f5; --amarelo-tinta: #b3bef8; --marca-texto: rgb(148 163 245 / 0.35); --progresso: #94a3f5;
+  --mancha-vermelha: #a44d3e; --mancha-amarela: #94a3f5;
+}
+
+/* Noite de cada paleta: por cima da noite da casa (que não muda). Botão de ação continua vermelho
+   com texto branco; o vermelho e o amarelo como texto clareiam. */
+:root:has(.ui-casa.dark:is([data-paleta="poltrona"], [data-paleta="tijolo"], [data-paleta="carmim"], [data-paleta="sistema"], [data-paleta="sombra"], [data-paleta="ardosia"], [data-paleta="verde"])) {
+  --primary-foreground: #ffffff;
+  --ambiente: none;
+}
+/* Verde-biblioteca (refinada): Tijolo e Sistema. */
+:root:has(.ui-casa.dark:is([data-paleta="tijolo"], [data-paleta="sistema"])) {
+  --background: #0f1412; --foreground: #ece5d6; --card: #161c19; --popover: #161c19;
+  --card-foreground: #ece5d6; --popover-foreground: #ece5d6; --secondary-foreground: #ece5d6; --accent-foreground: #ece5d6;
+  --ink-body: rgb(236 229 214 / 0.78); --muted: #1d2521; --muted-foreground: #a7a493;
+  --glass-bg: rgb(22 28 25 / 0.58); --glass-bg-espesso: rgb(18 24 21 / 0.78); --glass-bg-fino: rgb(15 20 18 / 0.5);
+  --glass-fallback: rgb(20 26 23 / 0.97);
+}
+:root:has(.ui-casa.dark[data-paleta="poltrona"]) {
+  --primary: #b8472f; --primary-hover: #c9553c; --destaque: #ee8c74; --destaque-suave: #3a1f22; --ring: #ee8c74;
+  --destructive: #f07ba6; --ouro-texto: #d9bc68;
+  --amarelo: #d9bc68; --amarelo-tinta: #d9bc68; --marca-texto: #d9bc68; --progresso: #d9bc68;
+  --mancha-vermelha: #b8472f; --mancha-amarela: #d9bc68;
+}
+:root:has(.ui-casa.dark[data-paleta="tijolo"]) {
+  --primary: #a44d3e; --primary-hover: #b55a4a; --destaque: #e58f78; --destaque-suave: #2e2220; --ring: #e58f78;
+  --destructive: #f07ba6; --ouro-texto: #d6b867;
+  --amarelo: #d6b867; --amarelo-tinta: #d6b867; --marca-texto: #d6b867; --progresso: #d6b867;
+  --mancha-vermelha: #a44d3e; --mancha-amarela: #d6b867;
+}
+:root:has(.ui-casa.dark[data-paleta="carmim"]) {
+  --primary: #9b2c2c; --primary-hover: #ae3a38; --destaque: #ec8a86; --destaque-suave: #371b22; --ring: #ec8a86;
+  --destructive: #e58bd0; --ouro-texto: #f1d67e;
+  --amarelo: #f1d67e; --amarelo-tinta: #f1d67e; --marca-texto: #f1d67e; --progresso: #f1d67e;
+  --mancha-vermelha: #9b2c2c; --mancha-amarela: #f1d67e;
+}
+:root:has(.ui-casa.dark[data-paleta="sistema"]) {
+  --primary: #ba3f2a; --primary-hover: #cb4d37; --destaque: #ee8c74; --destaque-suave: #33201c; --ring: #ee8c74;
+  --destructive: #f07ba6; --ouro-texto: #dcc06a;
+  --amarelo: #dcc06a; --amarelo-tinta: #dcc06a; --marca-texto: #dcc06a; --progresso: #dcc06a;
+  --mancha-vermelha: #ba3f2a; --mancha-amarela: #dcc06a;
+}
+:root:has(.ui-casa.dark[data-paleta="sombra"]) {
+  --primary: #8e3b2e; --primary-hover: #a04536; --destaque: #e4917e; --destaque-suave: #351d20; --ring: #e4917e;
+  --destructive: #f07ba6; --ouro-texto: #d4b862;
+  --amarelo: #d4b862; --amarelo-tinta: #d4b862; --marca-texto: #d4b862; --progresso: #d4b862;
+  --mancha-vermelha: #8e3b2e; --mancha-amarela: #d4b862;
+}
+
+/* ---------- Fundo vivo: noise + manchas flutuantes atrás do vidro (<FundoVivo />) ----------
+   Fixo atrás de tudo (z −1, sem contexto de empilhamento na casca); `data-local` o prende a uma caixa.
+   As manchas são gradientes radiais (sem filter: blur, que custa por quadro) e só se movem por
+   transform. O ruído é um SVG feTurbulence em tile, rasterizado uma vez. Conteúdo de leitura fica
+   em superfície opaca (--card) por cima. Intensidade pelo `data-fundo` de um ancestral. */
+[data-fundo="nenhum"] { --fundo-mancha: 0; --fundo-ruido: 0; }
+[data-fundo="sutil"] { --fundo-mancha: 0.13; --fundo-ruido: 0.05; }
+[data-fundo="visivel"] { --fundo-mancha: 0.26; --fundo-ruido: 0.09; }
+.fundo-vivo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.fundo-vivo[data-local] { position: absolute; z-index: 0; border-radius: inherit; }
+[data-fundo="nenhum"] .fundo-vivo { display: none; }
+.fundo-vivo-mancha {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  /* a mancha cai em degraus (sem anel nem banding; o grão por cima ajuda) */
+  background: radial-gradient(closest-side, var(--cor-mancha), color-mix(in srgb, var(--cor-mancha) 55%, transparent) 38%, color-mix(in srgb, var(--cor-mancha) 18%, transparent) 70%, transparent);
+  opacity: var(--fundo-mancha, 0.13);
+  will-change: transform, opacity;
+  /* O fundo que respira (T-024, pedido 81, conceito do Mercury OS): a deriva lenta (26–38 s) e, por cima, uma
+     respiração de opacidade em outro ciclo (21–34 s), para as duas nunca baterem juntas. Só transform e opacity. */
+  animation: fundo-deriva-1 32s ease-in-out infinite alternate, fundo-respira 27s ease-in-out infinite alternate;
+}
+.fundo-vivo[data-local] .fundo-vivo-mancha { width: 90%; height: auto; aspect-ratio: 1; }
+.fundo-vivo-mancha[data-m="1"] { --cor-mancha: var(--mancha-vermelha); top: -30%; right: -22%; }
+.fundo-vivo-mancha[data-m="2"] { --cor-mancha: var(--mancha-amarela); bottom: -34%; left: -18%; animation-name: fundo-deriva-2, fundo-respira; animation-duration: 38s, 34s; animation-delay: 0s, -11s; }
+.fundo-vivo-mancha[data-m="3"] {
+  --cor-mancha: var(--mancha-vermelha);
+  top: 28%; left: 38%; width: 46vmax; height: 46vmax;
+  opacity: calc(var(--fundo-mancha, 0.13) * 0.55);
+  animation-name: fundo-deriva-3, fundo-respira-3; animation-duration: 26s, 21s; animation-delay: 0s, -7s;
+}
+.fundo-vivo[data-local] .fundo-vivo-mancha[data-m="3"] { width: 60%; height: auto; }
+.fundo-vivo-ruido {
+  position: absolute;
+  inset: 0;
+  opacity: var(--fundo-ruido, 0.05);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.4 -0.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+:is(.dark, .ui-casa.dark) .fundo-vivo-ruido { filter: invert(1); opacity: calc(var(--fundo-ruido, 0.05) * 0.8); }
+@keyframes fundo-deriva-1 { from { transform: translate3d(0, 0, 0) scale(1); } to { transform: translate3d(-12%, 10%, 0) scale(1.08); } }
+@keyframes fundo-deriva-2 { from { transform: translate3d(0, 0, 0) scale(1.05); } to { transform: translate3d(14%, -9%, 0) scale(0.95); } }
+@keyframes fundo-respira { from { opacity: var(--fundo-mancha, 0.13); } to { opacity: calc(var(--fundo-mancha, 0.13) * 0.45); } }
+@keyframes fundo-respira-3 { from { opacity: calc(var(--fundo-mancha, 0.13) * 0.55); } to { opacity: calc(var(--fundo-mancha, 0.13) * 0.2); } }
+@keyframes fundo-deriva-3 { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-18%, -14%, 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .fundo-vivo-mancha { animation: none !important; will-change: auto; }
+}
+/* "Reduzir movimento" das Configurações: o fundo para (sem pular para o fim do ciclo). */
+html[data-movimento="reduzido"] .fundo-vivo-mancha { animation: none !important; will-change: auto; }
+html[data-rolando] .fundo-vivo-mancha { animation-play-state: paused; }
+/* O fundo que respira fica só com as duas manchas grandes: o grão vem do fundo da página (--grao), e a terceira
+   mancha e o ruído próprio custavam quadros na rolagem (medido; T-024, pedido 81). Fora do app (amostras com
+   data-local), seguem as três manchas e o ruído. */
+.ui-casa .fundo-vivo:not([data-local]) :is(.fundo-vivo-ruido, .fundo-vivo-mancha[data-m="3"]) { display: none; }
+.ui-casa.dark .fundo-vivo:not([data-local]) { display: none; }
+/* Na noite, a respiração é mais discreta (o roxo e o dourado já estão no gradiente fixo). */
+/* Mais presença (T-024, pedido 87): no app, as manchas respiram com mais força, ainda de baixo contraste. A escala do
+   Charlie de teste ("sutil", "visivel") continua valendo nas amostras. */
+.ui-casa:not(.dark)[data-fundo="sutil"] { --fundo-mancha: 0.24; }
+.ui-casa.dark[data-fundo="sutil"] { --fundo-mancha: 0.17; }
+@media (prefers-reduced-transparency: reduce) {
+  .fundo-vivo { display: none; }
+}
+
+/* ── Figma (T-023, §J37, §J42): o topo do Início na largura do conteúdo ─────────────────────────────────────────
+   A linha do topo (logo, menu, busca, sino, perfil) na largura do .conteudo-casa, centrada. A pill de vidro claro
+   (§J41) saiu no §J44: ela não gostou. */
+.ui-casa [data-topo-linha] {
+  max-width: calc(var(--conteudo-max) + var(--gutter) * 2);
+  margin-inline: auto;
+}
+
+/* ── Figma (T-023, §J44, §J49, §J52): as cores das frentes ─────────────────────────────────────────────────────
+   Ouro (Minha Casa), verde (Charlie) e azul (Fórum): no escuro, as cores dos SVGs dela; no claro, tons fundos. Desde o
+   §J52 o menu não usa mais as cores (ícones e nomes na cor do texto); os tokens ficam para quem precisar. */
+.ui-casa { --cor-casa: #8a6a2e; --cor-charlie: #3f7d4e; --cor-forum: #3559a8; }
+.ui-casa.dark { --cor-casa: #f3d7a6; --cor-charlie: #d6eebe; --cor-forum: #d5e2ff; }
+
+/* ── Figma (T-023, §J68): o menu de vidro do topo, duas cápsulas e o gargalo da gosma ───────────────────────────
+   No lugar da pill do §J51. O contorno (duas pílulas e o gargalo) é um path SVG medido no MenuVidro.tsx: recorta a
+   camada de vidro (.menu-vidro-vidro) e desenha a luz e a sombra. No claro (Charlie, Fórum), o vidro leitoso da pill
+   que ela aprovou (branco a 55%, desfoque 20, saturação 180%) com a sombra suave seguindo a forma; no escuro (a home),
+   vidro transparente e sutil, sem borda clara nem sombra. No Chromium, a lente refrata a borda (data-lente). O item
+   atual é só um preenchimento dourado translúcido, sem borda. Os ícones do Charlie e do Fórum, em dourado.
+   Junção na dev (§136): no claro, o vidro leve da casa; o item atual num tom neutro; os ícones do Charlie e do Fórum
+   na cor da frente (--cor-charlie verde, --cor-forum azul). §222 reforça a leitura do vidro no tema claro sem mudar
+   a forma das três cápsulas. */
+.ui-casa .menu-vidro {
+  --menu-vao: 22px;
+  --vidro-tinta: linear-gradient(155deg, rgb(255 255 255 / 0.46), rgb(255 255 255 / 0.08) 56%, transparent), rgb(241 247 252 / 0.72);
+  --vidro-filtro: blur(24px) saturate(170%);
+  --vidro-sombra: rgb(32 45 62 / 0.38);
+  --vidro-contorno: rgb(70 84 105 / 0.26);
+  --fio-alto: rgb(255 255 255 / 0.95);
+  --fio-meio: rgb(255 255 255 / 0.06);
+  --item-tinta: rgb(43 56 75 / 0.12);
+  --menu-hover: rgb(43 56 75 / 0.08);
+  gap: var(--menu-vao);
+}
+.ui-casa.dark .menu-vidro {
+  --vidro-tinta: rgb(255 255 255 / 0.07);
+  --vidro-filtro: blur(12px) saturate(160%) brightness(0.88);
+  --vidro-sombra: transparent;
+  --vidro-contorno: transparent;
+  --fio-alto: rgb(255 255 255 / 0.16);
+  --fio-meio: rgb(255 255 255 / 0);
+  --item-tinta: rgb(255 255 255 / 0.12);
+  --menu-hover: rgb(255 255 255 / 0.07);
+}
+.ui-casa .menu-vidro-vidro {
+  background: var(--vidro-tinta);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+}
+.ui-casa .menu-vidro[data-simples] {
+  gap: 0;
+  isolation: isolate;
+  border-radius: 999px;
+  background: var(--vidro-tinta);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 var(--fio-alto), inset 0 -1px 0 var(--vidro-contorno), var(--glass-sombra);
+}
+.ui-casa .menu-vidro[data-simples]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(160deg, rgb(255 255 255 / 0.19), transparent 43%, rgb(255 255 255 / 0.035) 76%, transparent);
+}
+.ui-casa.dark .menu-vidro[data-simples] {
+  --vidro-tinta: rgb(255 255 255 / 0.11);
+  --vidro-contorno: rgb(255 255 255 / 0.11);
+}
+/* a lente, só no Chromium (o MenuVidro liga data-lente): o mapa de deslocamento antes do desfoque */
+.ui-casa .menu-vidro[data-lente] .menu-vidro-vidro { backdrop-filter: var(--lente) var(--vidro-filtro); }
+.ui-casa .menu-vidro-sombra-forma { fill: var(--vidro-sombra); }
+.ui-casa .menu-vidro-contorno { stroke: var(--vidro-contorno); }
+.ui-casa .menu-vidro-fio-alto { stop-color: var(--fio-alto); }
+.ui-casa .menu-vidro-fio-meio { stop-color: var(--fio-meio); }
+/* antes da medida (o primeiro quadro), cada cápsula com o próprio vidro, para o menu nunca aparecer nu */
+.ui-casa .menu-vidro:not([data-medido]) .menu-vidro-grupo {
+  border-radius: 9999px;
+  background: var(--vidro-tinta);
+  -webkit-backdrop-filter: var(--vidro-filtro);
+  backdrop-filter: var(--vidro-filtro);
+}
+.ui-casa .menu-vidro-grupo { gap: 2px; padding: 4px; }
+.ui-casa .menu-vidro-item {
+  position: relative;
+  height: 40px;
+  gap: 7px;
+  white-space: nowrap;
+  padding-inline: 16px 18px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: background-color 220ms var(--ease-out);
+}
+.ui-casa.dark .menu-vidro-item { text-shadow: 0 1px 2px rgb(0 0 0 / 0.3); }
+.ui-casa .menu-vidro-item:hover { background-color: var(--menu-hover); }
+.ui-casa .menu-vidro-item[aria-current="page"] { font-weight: 600; background-color: var(--item-tinta); }
+/* T-025 (#24, pedido 157): o item "Minha Casa" com o símbolo da casa no roxo dos detalhes da casa (o --destaque do Início:
+   #6a4bc4 no claro, #a48bf0 no escuro), como o verde do Charlie e o azul do Fórum. */
+.ui-casa { --cor-casa-roxo: #6a4bc4; }
+.ui-casa.dark { --cor-casa-roxo: #a48bf0; }
+.ui-casa .menu-vidro-item[data-item="inicio"] .marca-mascara { color: var(--cor-casa-roxo); transform: translateY(-1px); }
+/* De 768 a 1023 o menu fica mais justo (folgas dos itens de 16/18 para 12/13 e o gargalo de 22 para 14): com o arco no
+   lugar da casinha, "Minha Casa" quebrava em duas linhas até uns 860 px (já quebrava a 768 antes). */
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .ui-casa .menu-vidro { --menu-vao: 14px; }
+  .ui-casa .menu-vidro-item { padding-inline: 12px 13px; }
+}
+@media (min-width: 48rem) and (max-width: 55.99rem) {
+  .ui-casa .menu-vidro { --menu-vao: 8px; }
+  .ui-casa .menu-vidro-item { height: 38px; gap: 4px; padding-inline: 8px; font-size: 13px; }
+  .ui-casa [data-topo-linha] { gap: 8px; }
+}
+.ui-casa .menu-vidro-item[data-item="charlie"] .marca-mascara { color: var(--cor-charlie); }
+.ui-casa .menu-vidro-item[data-item="charlie"] { gap: 5px; }
+.ui-casa .menu-vidro-item[data-item="forum"] .marca-mascara { color: var(--cor-forum); }
+/* Fórum: o menu fica no centro da tela, como nas outras frentes (§J58), e não no eixo do feed */
+@media (min-width: 64rem) {
+  .ui-casa[data-frente="forum"] header nav.menu-vidro { position: relative; left: auto; transform: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-casa .menu-vidro-vidro, .ui-casa .menu-vidro:not([data-medido]) .menu-vidro-grupo { background: var(--card); backdrop-filter: none; }
+  .ui-casa .menu-vidro[data-simples] { background: var(--glass-fallback); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+/* ── Figma (T-023, §J68): o anel de story em volta do avatar ────────────────────────────────────────────────────
+   Sutil e neutro, para combinar com qualquer avatar padrão: degradê linear do dourado #F3D7A6 a um âmbar claro e a um
+   branco quente, 1,5 px a 70%, com folga transparente até o avatar (a máscara recorta o miolo). No claro, o mesmo
+   degradê um tom abaixo, para não sumir no fundo; no Perfil (data-ativo), o anel fica inteiro. */
+.ui-casa .anel-story::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: 9999px;
+  /* §136: sem o dourado, um degradê neutro de tinta (claro) e de branco (escuro) */
+  background: linear-gradient(135deg, rgb(27 26 24 / 0.42) 0%, rgb(27 26 24 / 0.2) 50%, rgb(27 26 24 / 0.32) 100%);
+  opacity: 0.8;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
+}
+.ui-casa.dark .anel-story::before { background: linear-gradient(135deg, rgb(255 255 255 / 0.85) 0%, rgb(255 255 255 / 0.45) 50%, rgb(255 255 255 / 0.75) 100%); opacity: 0.7; }
+.ui-casa .anel-story:hover::before, .ui-casa .anel-story[data-ativo]::before { opacity: 1; }
+
+/* ── Figma (T-023, §J58): a mesma moldura nas três frentes ──────────────────────────────────────────────────────
+   O Início usa o .conteudo-casa: no máximo 95rem, centrado, com as margens (--gutter). A borda esquerda dessa moldura
+   é --quadro-l. O topo (logo à esquerda, ações à direita), o Charlie (barra + conteúdo) e o Fórum (barra + feed +
+   direita) passam a caber nela, e as três telas ficam com a mesma largura. */
+.ui-casa { --quadro-l: max(var(--gutter), calc((100vw - var(--conteudo-max)) / 2)); }
+@media (min-width: 48rem) {
+  .ui-casa[data-frente] [data-topo-linha] { padding-left: var(--gutter); }
+  /* Charlie: o topo volta a ser como era (§J62): de ponta a ponta, a casa alinhada aos ícones da barra (regra da direção) */
+  .ui-casa[data-frente="charlie"] [data-topo-linha] { max-width: none; }
+}
+/* Fórum (§J58, refeito no §J62): a grade passou para a conta do original (T-025, pedido 155), no bloco "Grade do Fórum"
+   acima; a barra continua começando na moldura do Início até 1559. */
+
+/* ── Figma (T-023, §J58, §J68): o "+" flutuante no computador, só no Charlie desde o §J68 ─────────────────────────
+   No canto de baixo à direita, no mesmo corpo da barra de baixo do celular. */
+.ui-casa .adicionar-flutuante > div > button {
+  background: var(--barra-cor, #fff);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22), 0 1px 2px rgb(0 0 0 / 0.1);
+}
+.ui-casa .adicionar-flutuante { --barra-cor: #ffffff; }
+.ui-casa.dark .adicionar-flutuante { --barra-cor: #2a2522; }
+.ui-casa.dark .adicionar-flutuante > div > button { box-shadow: 0 12px 28px rgb(0 0 0 / 0.55); }
+
+/* ── Figma (T-023, §J59): a logo completa e o seletor de frentes do celular ─────────────────────────────────────
+   As marcas inteiras (ícone e nome desenhado) nas cores das frentes: ouro, verde e azul claros no escuro, tons fundos
+   no claro. A logo do topo (computador) é a da casa: ouro no escuro, tinta no claro. A pill do seletor e a lista que
+   ela abre são do vidro da casa; a lista entra com a gota do adicionar rápido. */
+.ui-casa .marca-da-frente[data-marca="casa"] .marca-mascara { color: var(--cor-casa); }
+.ui-casa .marca-da-frente[data-marca="casa"] .logo-nome-desenhado { background: currentColor; }
+.ui-casa .marca-da-frente[data-marca="charlie"] .marca-mascara { color: var(--cor-charlie); }
+/* Barra do Charlie (pedido 142): no hover e no foco, o ícone e o nome ficam no verde do Charlie, com o fundo num verde
+   bem leve.
+   §148, item 2: no Charlie, ícone é verde. O item atual sai do roxo dos detalhes: ícone e nome no verde do Charlie,
+   fundo na mesma família do hover, um pouco mais forte (18% contra 12%). O anel de foco da barra também fica verde.
+   No claro, o verde dos nomes e ícones (hover, foco e atual) leva 20% da tinta: o verde puro dá 3,7:1 sobre o fundo
+   verde e o nome é texto pequeno; assim fica em 4,9:1 (AA). No escuro, o verde claro puro. Só a barra do Charlie: o
+   Fórum, o topo e a casa não mudam. */
+.ui-casa[data-frente="charlie"] aside[data-rail-estado] { --ring: var(--cor-charlie); --verde-barra: var(--cor-charlie); }
+.ui-casa[data-frente="charlie"]:not(.dark) aside[data-rail-estado] { --verde-barra: color-mix(in srgb, var(--cor-charlie) 80%, var(--foreground)); }
+.ui-casa[data-frente="charlie"] [data-item-rail]:not([aria-current]):is(:hover, :focus-visible) {
+  color: var(--verde-barra);
+  background: color-mix(in srgb, var(--cor-charlie) 12%, transparent);
+}
+.ui-casa[data-frente="charlie"] [data-item-rail][aria-current] {
+  color: var(--verde-barra);
+  background: color-mix(in srgb, var(--cor-charlie) 18%, transparent);
+}
+.ui-casa[data-frente="charlie"] [data-item-rail][aria-current] .icone-vivo { color: inherit; }
+
+/* §148, item 6: o Charlie na grade do Fórum. De 1024 em diante, a barra e o conteúdo são um conjunto só, na mesma
+   moldura do Fórum e do Início (--quadro-l dos dois lados, no máximo 95rem): a barra começa na borda esquerda da
+   moldura, o conteúdo vem depois de um vão fixo (--e-6, o do Fórum em 1440) e termina na borda direita. Em tela larga
+   o conjunto fica no centro, sem vão sobrando entre a barra e o conteúdo. Recolhida, a barra fica no mesmo lugar e o
+   conteúdo cresce para a esquerda (o conjunto segue na moldura). A casa do topo acompanha a barra (o centro do símbolo
+   na coluna dos ícones, regra da direção) e as ações da direita fecham na borda da moldura, como no Fórum; o menu do
+   centro não se mexe. O clube (a casca no formato Discord) e o editor do mapa ocupam a coluna inteira do conteúdo; o
+   editor de texto e o leitor de PDF não têm a barra e seguem na tela inteira; a chamada é uma camada fixa por cima. */
+@media (min-width: 64rem) {
+  .ui-casa[data-frente="charlie"][data-rail] {
+    --ch-barra: 288px; /* T-025, pedido 156: era 248; o botão de recolher entrou na linha do primeiro item */
+    --ch-vao: var(--e-6);
+    --rail-w: calc(var(--quadro-l) + var(--ch-barra) + var(--ch-vao));
+  }
+  .ui-casa[data-frente="charlie"][data-rail]:has([data-rail-estado="recolhido"]) { --ch-barra: 64px; }
+  .ui-casa[data-frente="charlie"][data-rail] aside[data-rail-estado] { left: var(--quadro-l); }
+  .ui-casa[data-frente="charlie"][data-rail] #conteudo { max-width: none; margin: 0; padding-left: 0; padding-right: var(--quadro-l); }
+  .ui-casa[data-frente="charlie"][data-rail] .clube-casca { padding-inline: 0; }
+  .ui-casa[data-frente="charlie"][data-rail] [data-topo-linha] { max-width: none; padding-inline: var(--quadro-l); }
+  .ui-casa[data-frente="charlie"][data-rail] .topo-logo { margin-left: 12px; }
+  /* T-025: a poltrona do canto é mais estreita que o arco; 1,5 px a mais põe o centro dela na coluna dos ícones. */
+  .ui-casa[data-frente="charlie"][data-rail] .topo-logo-charlie { margin-left: 13.5px; }
+}
+.ui-casa .marca-da-frente[data-marca="forum"] .marca-mascara { color: var(--cor-forum); }
+.ui-casa .seletor-frente,
+.ui-casa .seletor-frente-lista {
+  background: rgb(255 255 255 / 0.66);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.85), inset 0 0 0 1px rgb(27 26 24 / 0.07), 0 12px 32px -14px rgb(27 26 24 / 0.35);
+}
+.ui-casa.dark .seletor-frente,
+.ui-casa.dark .seletor-frente-lista {
+  background: rgb(46 38 34 / 0.55);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16), inset 0 0 0 1px rgb(255 255 255 / 0.07), 0 14px 36px -14px rgb(0 0 0 / 0.65);
+}
+/* o nome da frente numa linha só ("Minha Casa" quebrava no Perfil, onde o topo tem a lua; §136) */
+.ui-casa :is(.seletor-frente, .seletor-frente-lista) span { white-space: nowrap; }
+/* T-025: com o "A", o nome da casa cresce 16 px na pill; abaixo de 360 px ele desce de 13 para 11 px de altura e a pill
+   volta à largura de antes (a 320 o avatar saía da tela).
+   Logo composta (pedidos 156 e 157): a 320 a pill só tem uns 150 px ao lado do sino, dos salvos e do avatar (antes a seta
+   já era cortada). Abaixo de 360, a versal do nome desce para 9,3 px, o vão do topo entre a pill e as ações de 24 para
+   8 px, a margem do topo de 16 para 12 px e as folgas da pill de 14/12 para 10/8 px: a pill inteira cabe, com a seta. */
+@media (max-width: 22.49rem) {
+  .ui-casa .seletor-frente .marca-da-frente[data-marca="casa"] .logo-nome-desenhado { height: calc(9.3px / var(--logo-nome-cap)) !important; }
+  .ui-casa header [data-topo-linha] { gap: 8px; padding-inline: 12px; }
+  .ui-casa .seletor-frente { gap: 6px; padding-inline: 10px 8px; }
+}
+/* aberto, o topo passa por cima das barras e chips da página (que também são fixas ou grudadas) */
+.ui-casa header:has(.seletor-frente-lista) { z-index: 60; }
+/* a lista aberta, mais densa que a pill: o texto da página por baixo não pode competir com as marcas */
+.ui-casa .seletor-frente-lista { background: rgb(252 251 249 / 0.9); }
+.ui-casa.dark .seletor-frente-lista { background: rgb(38 32 29 / 0.86); }
+.seletor-frente-lista .gota-item:nth-child(3) { animation-delay: 260ms; }
+.seletor-frente-lista .gota-item:nth-child(4) { animation-delay: 320ms; }
+
+/* A busca no cabeçalho do celular (16/10, §219). */
+.ui-casa .topo-busca-mobile { height: 44px; border-radius: 999px; background: var(--glass-bg-leve); box-shadow: inset 0 0 0 1px var(--linha-sutil); -webkit-backdrop-filter: blur(var(--glass-blur-fino)); backdrop-filter: blur(var(--glass-blur-fino)); }
+.ui-casa .topo-busca-mobile > button { width: 100%; }
+
+/* ── O menu central do celular e do tablet (T-029, §231) ──────────────────────────────────────────────────────────
+   Uma pílula de vidro só, flutuando no pé e no meio da tela até 1023 px: as três frentes com o símbolo sobre o nome
+   curto, a atual preenchida e em peso 600, as outras um pouco apagadas. Vidro de navegação (encorpado, com sombra), não
+   o leve: sobre o destaque escuro do Início e sobre as capas, a pílula precisa se descolar do conteúdo. O menu de 16/10
+   (três cápsulas com o vidro leve, 7 % de branco no escuro, sem sombra) se confundia com a página e ninguém o via. */
+.ui-casa .menu-central {
+  --central-fio: rgb(255 255 255 / 0.65);
+  --central-tinta: rgb(43 56 75 / 0.1);
+  pointer-events: auto;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 4px;
+  max-width: calc(100vw - 24px);
+  border-radius: 999px;
+  background: var(--glass-lente), var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: inset 0 1px 0 var(--central-fio), inset 0 0 0 1px var(--linha-sutil), var(--glass-sombra);
+}
+.ui-casa.dark .menu-central {
+  --central-fio: rgb(255 255 255 / 0.14);
+  --central-tinta: rgb(255 255 255 / 0.13);
+  background: var(--glass-lente), var(--glass-bg-espesso);
+}
+.ui-casa .menu-central-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  /* T-040 (ajustes da v4): mais larga e achatada, 2 px mais baixa */
+  min-width: 106px;
+  min-height: 50px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  white-space: nowrap;
+  color: var(--foreground);
+  opacity: 0.74;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 220ms var(--ease-out), opacity 220ms var(--ease-out);
+}
+.ui-casa .menu-central-item:hover { opacity: 1; }
+.ui-casa .menu-central-item[aria-current="page"] { opacity: 1; font-weight: 600; background-color: var(--central-tinta); }
+.ui-casa .menu-central-item:focus-visible { outline-offset: -3px; }
+/* os símbolos na cor de cada frente, como no menu do topo */
+.ui-casa .menu-central-item[data-item="inicio"] .marca-mascara { color: var(--cor-casa-roxo); }
+.ui-casa .menu-central-item[data-item="forum"] .marca-mascara { color: var(--cor-forum); }
+@media (max-width: 22.49rem) {
+  .ui-casa .menu-central-item { min-width: 92px; padding-inline: 6px; }
+}
+/* T-040 (§339): a pílula em primeiro plano, com liquid glass de verdade também no claro: o fundo translúcido com blur e
+   saturação altos, a borda de luz por dentro (no alto mais forte), um fio escuro de meio pixel e duas sombras que a
+   descolam do conteúdo. As medidas não mudam. */
+.ui-casa .menu-central {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.78) 0%, rgb(255 255 255 / 0.52) 100%),
+    var(--glass-lente, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  backdrop-filter: blur(24px) saturate(190%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.7),
+    inset 0 -1px 1px rgb(20 20 40 / 0.05),
+    0 0 0 0.5px rgb(20 20 40 / 0.1),
+    0 2px 6px rgb(20 20 40 / 0.1),
+    0 14px 34px -10px rgb(20 20 40 / 0.32);
+}
+.ui-casa.dark .menu-central {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.14) 0%, rgb(255 255 255 / 0.06) 100%),
+    rgb(22 21 26 / 0.62);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.22),
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.12),
+    0 0 0 0.5px rgb(0 0 0 / 0.5),
+    0 2px 8px rgb(0 0 0 / 0.35),
+    0 16px 40px -10px rgb(0 0 0 / 0.7);
+}
+.ui-casa .menu-central-item[aria-current="page"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.5), 0 1px 3px rgb(20 20 40 / 0.12); }
+.ui-casa.dark .menu-central-item[aria-current="page"] { box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.14), 0 1px 3px rgb(0 0 0 / 0.4); }
+@media (prefers-reduced-transparency: reduce) {
+  .ui-casa .menu-central, .ui-casa.dark .menu-central { background: var(--glass-fallback); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-casa .menu-central { background: var(--glass-fallback); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-casa .menu-central-item { transition: none; }
+}
+
+/* ── Figma (T-023, §J54): a gota do adicionar rápido ──────────────────────────────────────────────────────────
+   O painel nasce do botão como um pingo: pequeno, redondo e desfocado, e cresce com um quique de mola até o retângulo
+   arredondado; os itens entram logo depois, um a um. */
+/* fill "backwards" (não "both"): terminar com filter: blur(0) aplicado desliga o backdrop-filter do vidro no Chromium */
+.gota { animation: gota-abre 460ms cubic-bezier(0.34, 1.5, 0.6, 1) backwards; }
+.gota .gota-item { animation: gota-item 320ms var(--ease-out) both; }
+.gota .gota-item:nth-child(1) { animation-delay: 140ms; }
+.gota .gota-item:nth-child(2) { animation-delay: 200ms; }
+@keyframes gota-abre {
+  0% { transform: scale(0.18); border-radius: 999px; filter: blur(6px); opacity: 0; }
+  35% { opacity: 1; filter: blur(0); }
+  100% { transform: scale(1); border-radius: 22px; }
+}
+@keyframes gota-item { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gota, .gota .gota-item { animation: none; } }
+:root[data-movimento="reduzido"] .gota, :root[data-movimento="reduzido"] .gota .gota-item { animation: none; }
+
+/* ── Figma (T-023, §J55, §J56): o aviso verde de "deu certo" ────────────────────────────────────────────────────
+   Retângulo de cantos arredondados, vidro fosco verde-claro translúcido, abaixo do topo e no centro; o check é só o traço.
+   No claro, texto e check em verde-fundo; no escuro (a home), em verde-claro, para ler sobre o vidro. Nasce estreito,
+   alarga com mola e some subindo. */
+.aviso-notch {
+  background: rgb(150 214 120 / 0.24);
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 0 0 1px rgb(120 196 96 / 0.35), 0 12px 30px -14px rgb(23 61 31 / 0.45);
+  animation: notch-entra 520ms cubic-bezier(0.34, 1.45, 0.6, 1) backwards, notch-sai 320ms var(--ease-out) 2050ms forwards;
+}
+.aviso-notch-icone, .aviso-notch-texto { color: #1f5a2a; }
+.ui-casa.dark .aviso-notch { background: rgb(150 214 120 / 0.2); }
+.ui-casa.dark .aviso-notch-icone, .ui-casa.dark .aviso-notch-texto { color: #c9f0b4; }
+@keyframes notch-entra {
+  0% { transform: translateY(-18px) scaleX(0.35); opacity: 0; filter: blur(4px); }
+  60% { opacity: 1; filter: blur(0); }
+  100% { transform: none; }
+}
+@keyframes notch-sai { to { transform: translateY(-14px) scaleX(0.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .aviso-notch { animation: none; } }
+
+/* ── Figma (T-023, §J44): o sino chama o olhar na primeira abertura da sessão, se há aviso novo ─────────────── */
+.ui-casa [data-chamar] .icone-vivo[data-anim="balancar"] {
+  animation: icone-balancar 560ms var(--ease-out) 900ms 3;
+  transform-origin: 50% 10%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui-casa [data-chamar] .icone-vivo[data-anim="balancar"] { animation: none; }
+}
+:root[data-movimento="reduzido"] .ui-casa [data-chamar] .icone-vivo[data-anim="balancar"] { animation: none; }
+
+/* ── Figma (T-023, §J43): a Sentient no lugar da Fraunces; na casa inteira desde o §140 ─────────────────────────
+   A Sentient (Fontshare, licença ITF Free Font) é variável no peso, de 200 a 700, com itálico; os arquivos estão em
+   public/fontes/sentient/. Vale em tudo o que usa --display (títulos, destaques, a logo); a leitura do Charlie segue na
+   Newsreader (--font-leitura, charlie.css). Os eixos da Fraunces (opsz, SOFT) não existem nela e são ignorados. */
+@font-face {
+  font-family: "Sentient";
+  src: url("/fontes/sentient/Sentient-Variable.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sentient";
+  src: url("/fontes/sentient/Sentient-VariableItalic.woff2") format("woff2");
+  font-weight: 200 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* ── Figma (T-023, §J60, §J62): Instrument Sans na interface ─────────────────────────────────────────────────────
+   A sans da casa (--sf, que é a --font-sans do Tailwind) é a Instrument Sans, servida de public/fontes/instrument-sans
+   (Google Fonts, OFL; variável de 400 a 700, com itálico, só o latim). O "x" dela é ~6% mais baixo que o do SF e do
+   Inter (51 contra 54 em 100 px), e o texto parecia pequeno (§J62): size-adjust 107% devolve o tamanho visual, sem
+   mexer nas serifas nem em nenhum font-size da casa. */
+@font-face {
+  font-family: "Instrument Sans Casa";
+  src: url("/fontes/instrument-sans/InstrumentSans-Variable.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 107%;
+}
+@font-face {
+  font-family: "Instrument Sans Casa";
+  src: url("/fontes/instrument-sans/InstrumentSans-VariableItalic.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+  size-adjust: 107%;
+}
+:root:has(.ui-casa) { --sf: "Instrument Sans Casa", -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-ui), system-ui, sans-serif; }
+
+/* ── Figma (T-023, §J68): a busca no jeito do Spotlight ──────────────────────────────────────────────────────────
+   Uma barra de vidro fosco do tema, flutuando no terço de cima; a página por trás só um pouco escurecida, sem desfoque.
+   Os resultados embaixo, no mesmo vidro, com o escolhido no dourado sutil do menu. Entra com a mola da casa; "backwards"
+   para não deixar filter no fim (no Chromium, ele desliga o backdrop-filter do vidro). */
+.holofote-veu { background: rgb(20 16 14 / 0.16); animation: holofote-veu 220ms var(--ease-out) backwards; }
+.ui-casa.dark .holofote-veu { background: rgb(0 0 0 / 0.3); }
+.holofote { animation: holofote-abre 440ms cubic-bezier(0.34, 1.4, 0.6, 1) backwards; }
+.holofote-vidro {
+  --holofote-ativo: rgb(27 26 24 / 0.07);
+  --holofote-icone: rgb(27 26 24 / 0.06);
+  background: rgb(250 249 247 / 0.84);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  backdrop-filter: blur(32px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.7), 0 0 0 0.5px rgb(27 26 24 / 0.08), 0 28px 70px -18px rgb(27 26 24 / 0.38), 0 8px 20px -10px rgb(27 26 24 / 0.18);
+}
+.ui-casa.dark .holofote-vidro {
+  --holofote-ativo: rgb(255 255 255 / 0.1);
+  --holofote-icone: rgb(255 255 255 / 0.07);
+  background: rgb(34 29 27 / 0.74);
+  -webkit-backdrop-filter: blur(32px) saturate(170%);
+  backdrop-filter: blur(32px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 0 0 0.5px rgb(255 255 255 / 0.06), 0 30px 80px -16px rgb(0 0 0 / 0.65);
+}
+.holofote-resultados { border-top: 1px solid color-mix(in oklab, var(--foreground) 8%, transparent); }
+.holofote-item { transition: background-color 120ms var(--ease-out); }
+.holofote-item[aria-selected="true"] { background: var(--holofote-ativo); }
+.holofote-icone { background: var(--holofote-icone); }
+@keyframes holofote-abre {
+  0% { transform: translateY(-6px) scale(0.94, 0.7); opacity: 0; filter: blur(6px); }
+  40% { opacity: 1; filter: blur(0); }
+  100% { transform: none; }
+}
+@keyframes holofote-veu { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .holofote, .holofote-veu { animation: none; } }
+:root[data-movimento="reduzido"] :is(.holofote, .holofote-veu) { animation: none; }
+
+/* o seletor do celular marca a frente atual com o mesmo tom do menu do computador (§J68; neutro desde o §136) */
+.ui-casa .seletor-frente-lista .gota-item[aria-current="page"] { background: rgb(27 26 24 / 0.07); }
+.ui-casa.dark .seletor-frente-lista .gota-item[aria-current="page"] { background: rgb(255 255 255 / 0.1); }
+
+/* ---------- T-040: celular e tablet ---------- */
+/* Pílulas que rolam de lado (Subnav, SubnavForum): a ponta com mais conteúdo esmaece, para se ver que continua. */
+.lista-rolavel { --fade-e: 0px; --fade-d: 0px; }
+.lista-rolavel[data-mais-direita] { --fade-d: 3rem; }
+.lista-rolavel[data-mais-esquerda] { --fade-e: 3rem; }
+.lista-rolavel[data-mais-direita], .lista-rolavel[data-mais-esquerda] {
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--fade-e), #000 calc(100% - var(--fade-d)), transparent);
+}
+/* Alvo de 44 px para um botão de 20 px (o "×" do atalho de mensagens): o desenho fica, a área de toque cresce. */
+/* (o elemento já é posicionado por quem o usa; sem position aqui, para não vencer o `absolute` do utilitário) */
+@media (pointer: coarse) {
+  .alvo-grande::after { content: ""; position: absolute; inset: -12px; }
+  .alvo-medio::after { content: ""; position: absolute; inset: -6px; }
+}
+.alvo-medio { position: relative; }
+/* E2-a: os sheets que sobem do pé entram com mola (--dur-entrada) e saem rápido (--ease-in); parados em movimento reduzido. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-slot="sheet-content"][data-side="bottom"][data-state="open"] { animation-duration: var(--dur-entrada, 420ms); animation-timing-function: var(--ease-mola, ease-out); }
+  [data-slot="sheet-content"][data-side="bottom"][data-state="closed"] { animation-duration: 220ms; animation-timing-function: var(--ease-in, ease-in); }
+}
+html[data-movimento="reduzido"] [data-slot="sheet-content"][data-side="bottom"] { animation: none; }
+
+/* Modo de captura da apresentação (ModoApresentacao.tsx): os rótulos de protótipo somem só com ?apresentacao=1. */
+html[data-apresentacao] [data-rotulo-exemplo] { display: none !important; }
+
+/* T-040 (§339): o Fórum no celular (≤ 480 px) na mesma hierarquia do resto do app. A régua do Fórum foi desenhada para o
+   computador (título 19, corpo 15,5, nome 15) e, no celular, as letras ficavam grandes para a largura. Aqui a escala
+   desce um degrau, sem mexer no layout (espaços, alturas e alvos de toque ficam). */
+@media (max-width: 30rem) {
+  .ui-casa[data-frente="forum"] #conteudo .text-\[26px\] { font-size: 22px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[19px\] { font-size: 17px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[17px\] { font-size: 16px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[15\.5px\] { font-size: 14.5px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[15px\] { font-size: 14px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[14\.5px\] { font-size: 14px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[14px\] { font-size: 13.5px; }
+  .ui-casa[data-frente="forum"] #conteudo .text-\[13px\] { font-size: 12.5px; }
+}
+
+/* T-040 (§348): os "GIFs" feitos das gravuras da direção do Fórum: a ilustração parada, animada em loop pelo CSS (um zoom
+   lento de ida e volta, ou um brilho que corre sobre o metal das moedas). Com "reduzir movimento", fica parada. */
+.gif-forum img[data-anima] { transform-origin: 50% 50%; }
+.gif-forum img[data-anima="zoom"] { animation: gif-zoom 3.2s ease-in-out infinite alternate; }
+@keyframes gif-zoom { from { transform: scale(1); } to { transform: scale(1.09) translate3d(-1.5%, -1%, 0); } }
+.gif-forum:has(img[data-anima="brilho"])::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgb(255 255 255 / 0.38) 48%, transparent 62%) -120% 0 / 60% 100% no-repeat;
+  animation: gif-brilho 2.4s ease-in-out infinite; mix-blend-mode: soft-light;
+}
+.gif-forum img[data-anima="brilho"] { animation: gif-zoom 3.6s ease-in-out infinite alternate; }
+@keyframes gif-brilho { to { background-position: 220% 0; } }
+@media (prefers-reduced-motion: reduce) { .gif-forum img[data-anima], .gif-forum::after { animation: none !important; } }
+html[data-movimento="reduzido"] .gif-forum img[data-anima], html[data-movimento="reduzido"] .gif-forum::after { animation: none !important; }

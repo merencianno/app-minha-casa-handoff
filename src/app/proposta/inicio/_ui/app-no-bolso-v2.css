@@ -1,0 +1,61 @@
+/* Aulas v2, unidade 02, "Os avisos que chegam" (T-024, #23, pedido 117; pecas/aulas/secoes/02-app-no-bolso/camadas.md).
+   O celular é HTML/CSS: a tela é desenhada em 330 px de largura nativa e reduzida a 2/3 dentro da moldura. */
+
+/* ---------- Moldura (computador) ---------- */
+.anb-celular {
+  position: relative; width: 232px; aspect-ratio: 9 / 19.5; padding: 6px; border-radius: 40px; flex-shrink: 0;
+  background: #050506;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1), inset 0 0 0 1px rgb(255 255 255 / 0.05), 0 48px 90px -36px rgb(0 0 0 / 0.85), 0 18px 40px -24px rgb(0 0 0 / 0.6);
+}
+.anb-tela {
+  position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 34px;
+  background:
+    radial-gradient(120% 55% at 50% -6%, rgb(112 72 208 / 0.42), rgb(74 40 150 / 0.16) 48%, transparent 76%),
+    radial-gradient(90% 40% at 50% 108%, rgb(74 40 150 / 0.18), transparent 70%),
+    #09090c;
+}
+.anb-nativa { position: absolute; top: 0; left: 0; width: 330px; height: 736px; transform: scale(calc(220 / 330)); transform-origin: top left; color: #fff; font-family: var(--sf); }
+.anb-ilha { position: absolute; top: 11px; left: 50%; width: 100px; height: 30px; margin-left: -50px; border-radius: 999px; background: #000; }
+.anb-status { position: absolute; top: 17px; right: 22px; display: flex; align-items: center; gap: 5px; }
+.anb-cadeado { position: absolute; top: 60px; left: 50%; margin-left: -7.5px; opacity: 0.85; }
+.anb-data { position: absolute; top: 86px; inset-inline: 0; text-align: center; font-size: 17px; font-weight: 500; color: rgb(255 255 255 / 0.82); }
+.anb-data::first-letter { text-transform: uppercase; }
+.anb-hora { position: absolute; top: 106px; inset-inline: 0; text-align: center; font-size: 86px; line-height: 1; font-weight: 200; letter-spacing: -0.02em; color: rgb(255 255 255 / 0.96); }
+.anb-pilha { position: absolute; top: 254px; inset-inline: 10px; display: flex; flex-direction: column; gap: 8px; }
+.anb-pe { position: absolute; bottom: 38px; inset-inline: 44px; display: flex; justify-content: space-between; }
+.anb-redondo { display: grid; place-items: center; width: 50px; height: 50px; border-radius: 999px; background: rgb(255 255 255 / 0.12); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.anb-barra-home { position: absolute; bottom: 8px; left: 50%; width: 124px; height: 5px; margin-left: -62px; border-radius: 999px; background: rgb(255 255 255 / 0.8); }
+
+/* ---------- Notificação (a mesma anatomia no aparelho e no cartão) ---------- */
+.anb-notif {
+  display: flex; align-items: center; gap: 11px; padding: 11px 13px; border-radius: 20px; text-align: left;
+  background: var(--muted); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+.anb-pilha .anb-notif {
+  background: rgb(22 22 25 / 0.5); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.07);
+  -webkit-backdrop-filter: blur(22px) saturate(160%); backdrop-filter: blur(22px) saturate(160%);
+}
+.anb-icone { display: grid; place-items: center; flex-shrink: 0; align-self: flex-start; width: 36px; height: 36px; border-radius: 9px; background: #1d1d21; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+.anb-icone > img { width: 22px; height: 22px; object-fit: contain; }
+.anb-app { font-size: 12.5px; line-height: 1.2; color: rgb(245 242 236 / 0.62); letter-spacing: 0.01em; }
+.anb-quando { flex-shrink: 0; font-size: 12px; line-height: 1.2; color: rgb(245 242 236 / 0.5); }
+.anb-titulo { display: flex; align-items: center; gap: 6px; margin-top: 2px; font-size: 14.5px; line-height: 1.3; font-weight: 600; color: #f5f2ec; }
+.anb-corpo { font-size: 14px; line-height: 1.32; color: rgb(245 242 236 / 0.78); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.anb-thumb { flex-shrink: 0; width: 64px; aspect-ratio: 16 / 9; border-radius: 6px; object-fit: cover; }
+.anb-live { width: 6px; height: 6px; flex-shrink: 0; border-radius: 999px; background: var(--ao-vivo); box-shadow: 0 0 6px rgb(var(--ao-vivo-rgb) / 0.7); }
+
+/* Slot rotulado (texto ainda sem fonte): tracejado, nunca confundível com copy. */
+.anb-slot { display: inline-block; padding: 1px 8px; border-radius: 6px; border: 1px dashed rgb(245 242 236 / 0.28); font-size: 12.5px; color: var(--muted-foreground); -webkit-line-clamp: unset; }
+
+/* ---------- A cena (padrão E): a aula aos 0 ms, a live aos 700, o aviso aos 1400 ---------- */
+.anb[data-cena="espera"] .anb-notif { opacity: 0; transform: translateY(-24px) scale(0.98); }
+.anb[data-cena="toca"] .anb-notif {
+  animation: anb-chega var(--dur-entrada) var(--ease-out) both, anb-pisco 300ms var(--ease-out) both;
+  animation-delay: var(--d), calc(var(--d) + var(--dur-entrada));
+}
+@keyframes anb-chega { from { opacity: 0; transform: translateY(-24px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes anb-pisco { from { filter: brightness(1.25); } to { filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .anb .anb-notif { animation: none !important; opacity: 1 !important; transform: none !important; }
+}

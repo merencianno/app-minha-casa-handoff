@@ -1,0 +1,23 @@
+/* Aulas v2, unidade 03, "A estrela é o comentário" (T-024, #23, pedido 118; pecas/aulas/secoes/03-aula/camadas.md).
+   Sem dourado nesta tela: as manchas do fundo ficam no roxo sutil das Aulas (o mesmo de [data-frente="explorar"]). */
+:root:has(.ui-casa .av2) { --mancha-vermelha: #4b3696; --mancha-amarela: #2a1f52; }
+
+/* Comentários: entram em cascata ao montar (60 ms entre eles); o do chip acende 1,2 s; o novo pousa com um pisco. */
+.av2-comentario { position: relative; isolation: isolate; animation: av2-entra var(--dur-entrada) var(--ease-out) both; }
+.av2-comentario.av2-novo { animation: av2-novo 600ms var(--ease-out) both; }
+/* o fundo que acende mora num ::before, para a entrada do comentário não recomeçar quando ele apaga */
+.av2-comentario::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--item-ativo); opacity: 0; pointer-events: none; }
+.av2-comentario[data-aceso]::before { animation: av2-acende 1200ms var(--ease-out) both; }
+.av2-comentario.av2-novo::before { animation: av2-acende 600ms var(--ease-out) both; }
+.av2-tique-marca { animation: av2-aparece var(--dur-painel) var(--ease-out) both; }
+.av2-pulso { animation: av2-pulso 420ms var(--ease-mola); }
+
+@keyframes av2-entra { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes av2-acende { from { opacity: 1; } to { opacity: 0; } }
+@keyframes av2-novo { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes av2-aparece { from { opacity: 0; } to { opacity: 1; } }
+@keyframes av2-pulso { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .av2-comentario, .av2-comentario.av2-novo, .av2-comentario::before, .av2-tique-marca, .av2-pulso { animation: none !important; }
+}

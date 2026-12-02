@@ -1,0 +1,28 @@
+# Dependências
+node_modules/
+
+# Builds
+.next/
+out/
+dist/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# Ambiente e segredos (credencial nunca entra no git; versione só o .example)
+.env
+.env.*
+!.env.example
+
+# Testes
+test-results/
+playwright-report/
+coverage/
+
+# Logs e sistema
+*.log
+.DS_Store
+Thumbs.db
+
+# PDF e OCR do Charlie: copiados do node_modules no postinstall (scripts/copiar-ocr.mjs)
+public/charlie/ocr/

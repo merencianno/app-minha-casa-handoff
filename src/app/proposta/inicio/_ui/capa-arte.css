@@ -1,0 +1,83 @@
+/* A capa composta em CSS (§140, T-024; componente em CapaArte.tsx). Tudo em função da largura da capa (cqi): a 300 px o
+   título tem ~19 px, a 1280 px ~60 px. Sem dourado: título branco, sobretítulo branco a 82 %, degradê neutro escuro. */
+.capa-arte {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  container-type: inline-size;
+  isolation: isolate;
+}
+.capa-arte-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* o degradê: sobe de baixo (onde o título mora) e abre da esquerda; a metade de cima e a direita ficam com a arte */
+.capa-arte-veu {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to top, rgb(9 7 12 / 0.62) 0%, rgb(9 7 12 / 0.3) 34%, rgb(9 7 12 / 0) 62%),
+    radial-gradient(130% 100% at 0% 100%, rgb(9 7 12 / 0.5) 0%, rgb(9 7 12 / 0.16) 46%, rgb(9 7 12 / 0) 72%);
+  transition: opacity 380ms var(--ease-out);
+}
+.capa-arte-texto {
+  --capa-pad: clamp(12px, 4.4cqi, 60px);
+  position: absolute;
+  left: var(--capa-pad);
+  right: 26%;
+  bottom: calc(var(--capa-pad) * 0.92);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: clamp(4px, 0.9cqi, 12px);
+  color: #fff;
+  transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out);
+}
+.capa-arte-sobre {
+  font-family: var(--sf);
+  font-size: clamp(9px, 0.85cqi + 6.5px, 15px);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.82);
+  text-shadow: 0 1px 8px rgb(0 0 0 / 0.35);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+.capa-arte-titulo {
+  --capa-tam: clamp(15px, 4.1cqi + 7px, 64px);
+  font-family: var(--display);
+  font-size: calc(var(--capa-tam) * var(--capa-escala, 1));
+  line-height: 1.06;
+  font-weight: 430;
+  letter-spacing: -0.015em;
+  color: #fff;
+  text-wrap: balance;
+  text-shadow: 0 1px 14px rgb(0 0 0 / 0.32);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+.capa-arte[data-longo="1"] { --capa-escala: 0.86; }
+.capa-arte[data-longo="2"] { --capa-escala: 0.74; }
+/* destaque: a Sentient mais leve e mais fechada no tamanho grande; o texto um pouco mais estreito */
+@container (min-width: 640px) {
+  .capa-arte-titulo { font-weight: 380; letter-spacing: -0.022em; line-height: 1.02; }
+  .capa-arte-texto { right: 34%; }
+}
+/* miniatura de lista: só a arte (o título está ao lado) */
+@container (max-width: 179px) {
+  .capa-arte-texto { display: none; }
+}
+
+/* No hover da home (Thumb com `veu`), o véu do Figma traz o título em texto à esquerda: o da capa sai de cena. */
+.group\/thumb:is(:hover, :focus-visible) .th-com-veu .capa-arte-texto { opacity: 0; transform: translateY(4px); }
+@media (prefers-reduced-motion: reduce) {
+  .capa-arte-texto, .capa-arte-veu { transition: none; }
+  .group\/thumb:is(:hover, :focus-visible) .th-com-veu .capa-arte-texto { transform: none; }
+}
+:root[data-movimento="reduzido"] .capa-arte-texto { transition: none; }

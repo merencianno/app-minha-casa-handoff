@@ -1,0 +1,20 @@
+/* "Reduzir movimento" das Configurações (T-024, pedido 72): as mesmas regras do prefers-reduced-motion do
+   ui-casa.css, ligadas por <html data-movimento="reduzido">. Hoje quem põe o atributo é a página de
+   Configurações (lê "casa:movimento" do navegador); para valer desde a primeira tela, a casca precisa ler a
+   mesma chave ao montar. */
+html[data-movimento="reduzido"] .ui-casa *,
+html[data-movimento="reduzido"] .ui-casa *::before,
+html[data-movimento="reduzido"] .ui-casa *::after,
+html[data-movimento="reduzido"] body > [data-slot],
+html[data-movimento="reduzido"] body > [data-slot] * {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-movimento="reduzido"] .icone-vivo,
+html[data-movimento="reduzido"] .icone-vivo * {
+  animation: none !important;
+  transform: none !important;
+}
+html[data-movimento="reduzido"] .pressionar:active { transform: none; }
